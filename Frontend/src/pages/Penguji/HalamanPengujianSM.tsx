@@ -93,7 +93,7 @@ const NEXT_STAGE_BY_STEP: Record<TabId, Array<{ stageId: string | null; actionTe
     {
       stageId: null,
       actionText: 'Membuka struktur 9 kolom & sampel data mentah...',
-      buttonText: 'Lihat Struktur & Sampel Mentah →',
+      buttonText: 'Lihat Struktur & Sampel Mentah',
     },
   ],
   tab2: [
@@ -105,12 +105,12 @@ const NEXT_STAGE_BY_STEP: Record<TabId, Array<{ stageId: string | null; actionTe
     {
       stageId: null,
       actionText: 'Membuka contoh data bersih & rekap harian...',
-      buttonText: 'Lihat Hasil Data Bersih →',
+      buttonText: 'Lihat Hasil Data Bersih',
     },
     {
       stageId: null,
       actionText: 'Membuka porsi 7 unit & pembagian waktu uji...',
-      buttonText: 'Lihat Porsi Unit & Waktu Uji →',
+      buttonText: 'Lihat Porsi Unit & Waktu Uji',
     },
   ],
   tab3: [
@@ -122,29 +122,29 @@ const NEXT_STAGE_BY_STEP: Record<TabId, Array<{ stageId: string | null; actionTe
     {
       stageId: 'stage3_features',
       actionText: 'Menyusun 14 faktor kalender & riwayat bebas contek...',
-      buttonText: 'Susun 14 Faktor Prediksi →',
+      buttonText: 'Susun 14 Faktor Prediksi',
     },
     {
       stageId: null,
       actionText: 'Membuka daftar tanggal merah & peta jam sibuk...',
-      buttonText: 'Lihat Libur & Jam Sibuk →',
+      buttonText: 'Lihat Libur & Jam Sibuk',
     },
   ],
   tab4: [
     {
       stageId: 'stage4_modeling',
-      actionText: 'Melatih model HistGB & NB GLM...',
+      actionText: 'Sedang melatih 3 metode prediksi (perkiraan ±20 detik), mohon tunggu sebentar...',
       buttonText: 'Latih Model Prediksi (1/3)',
     },
     {
       stageId: 'stage5_evaluation',
       actionText: 'Mengadu ketepatan pada 181 hari data uji 2026...',
-      buttonText: 'Uji Ketepatan Data 2026 →',
+      buttonText: 'Uji Ketepatan Data 2026',
     },
     {
       stageId: null,
       actionText: 'Menampilkan grafik perbandingan aktual vs perkiraan...',
-      buttonText: 'Lihat Grafik Uji Harian →',
+      buttonText: 'Lihat Grafik Uji Harian',
     },
   ],
   tab5: [
@@ -156,12 +156,12 @@ const NEXT_STAGE_BY_STEP: Record<TabId, Array<{ stageId: string | null; actionTe
     {
       stageId: 'stage6_visualization',
       actionText: 'Menyiapkan 7 grafik laporan resolusi penuh...',
-      buttonText: 'Lihat Grafik Laporan →',
+      buttonText: 'Lihat Grafik Laporan',
     },
     {
       stageId: 'stage8_integrity_test',
       actionText: 'Menjalankan 8 pemeriksaan keamanan & anti-bocor...',
-      buttonText: 'Jalankan 8 Uji Privasi →',
+      buttonText: 'Jalankan 8 Uji Privasi',
     },
   ],
   tab6: [
@@ -173,12 +173,12 @@ const NEXT_STAGE_BY_STEP: Record<TabId, Array<{ stageId: string | null; actionTe
     {
       stageId: 'stage7_export',
       actionText: 'Menyiapkan 9 paket rekap aman ke Dashboard RSIA...',
-      buttonText: 'Cek Kesiapan Data Dashboard →',
+      buttonText: 'Cek Kesiapan Data Dashboard',
     },
     {
       stageId: null,
       actionText: 'Menampilkan panduan Dashboard Analisis Kunjungan...',
-      buttonText: 'Lihat Panduan Uji Role →',
+      buttonText: 'Lihat Panduan Uji Role',
     },
   ],
 };
@@ -376,7 +376,10 @@ const HalamanPengujianSM: React.FC = () => {
     try {
       if (plan.stageId) {
         const res = await api.post(`/uat-sm/run/${plan.stageId}`);
-        const sec = ((Number(res.data?.durationMs) || 0) / 1000).toFixed(1);
+        const sec = ((Number(res.data?.durationMs) || 0) / 1000).toLocaleString('id-ID', {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        });
         setLiveNotes((prev) => ({
           ...prev,
           [plan.stageId as string]: `Dijalankan langsung (${sec} dtk)`,
@@ -418,16 +421,21 @@ const HalamanPengujianSM: React.FC = () => {
     setViewStep((prev) => ({ ...prev, [activeTab]: 0 }));
   };
 
+  const isAllTestingFinished =
+    currentStep >= currentTabTotalSteps &&
+    currentViewStep >= currentStep &&
+    currentTabIdx === TABS.length - 1;
+
   const mainButtonLabel = () => {
     if (runningMsg) return 'Sedang Memproses...';
     if (currentViewStep > 0 && currentViewStep < currentStep) {
-      return `Lihat Langkah ${currentTabCfg.num}.${currentViewStep + 1} →`;
+      return `Lihat Langkah ${currentTabCfg.num}.${currentViewStep + 1}`;
     }
     const nextPlan = NEXT_STAGE_BY_STEP[activeTab]?.[currentStep];
     if (currentStep < currentTabTotalSteps && nextPlan) {
       return nextPlan.buttonText;
     }
-    if (currentTabIdx < TABS.length - 1) return `Lanjut ke Tab ${currentTabIdx + 2} →`;
+    if (currentTabIdx < TABS.length - 1) return `Lanjut ke Tab ${currentTabIdx + 2}`;
     return 'Seluruh Pengujian Selesai ✓';
   };
 
@@ -481,7 +489,7 @@ const HalamanPengujianSM: React.FC = () => {
       {/* Navigasi 6 Tab Pengujian */}
       <nav
         aria-label="Tahapan Pengujian UAT"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 bg-[#eef1ef] border border-[#dce7e0] rounded-2xl p-1.5"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 bg-[#eef1ef] border border-[#dce7e0] rounded-2xl p-1.5"
       >
         {TABS.map((t) => {
           const isActive = activeTab === t.id;
@@ -496,16 +504,18 @@ const HalamanPengujianSM: React.FC = () => {
                 setErrorMsg('');
                 setActiveTab(t.id);
               }}
-              className={`text-left px-3 py-2.5 rounded-xl transition-all flex items-center justify-between gap-1.5 ${
+              className={`text-left px-2.5 py-2 rounded-xl transition-all flex items-center justify-between gap-1 ${
                 isActive
                   ? 'bg-[#0f5c43] text-white shadow-sm'
                   : 'bg-white/70 text-[#3c4641] hover:bg-white'
               }`}
             >
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">{t.label}</p>
+                <p className="text-[11px] xl:text-xs font-extrabold leading-snug break-words">
+                  {t.label}
+                </p>
                 <p
-                  className={`text-[10px] truncate mt-0.5 ${
+                  className={`text-[10px] mt-0.5 ${
                     isActive ? 'text-white/80' : 'text-[#6b7770]'
                   }`}
                 >
@@ -514,7 +524,7 @@ const HalamanPengujianSM: React.FC = () => {
               </div>
               {isTabDone && (
                 <CheckCircle2
-                  className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#ace2c5]' : 'text-[#1e8455]'}`}
+                  className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#ace2c5]' : 'text-[#1e8455]'}`}
                 />
               )}
             </button>
@@ -570,17 +580,13 @@ const HalamanPengujianSM: React.FC = () => {
               type="button"
               data-testid="btn-uat-next-step"
               onClick={handleAdvanceStep}
-              disabled={
-                Boolean(runningMsg) ||
-                initialLoading ||
-                (currentStep >= currentTabTotalSteps &&
-                  currentViewStep >= currentStep &&
-                  currentTabIdx === TABS.length - 1)
-              }
+              disabled={Boolean(runningMsg) || initialLoading || isAllTestingFinished}
               className="px-4 py-2 rounded-xl tvlk-btn-primary text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition disabled:opacity-60"
             >
               {runningMsg ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
+              ) : isAllTestingFinished ? (
+                <CheckCircle2 className="w-4 h-4" />
               ) : currentStep === 0 ? (
                 <Play className="w-4 h-4" />
               ) : (

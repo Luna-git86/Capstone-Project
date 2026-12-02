@@ -436,7 +436,6 @@ export default function DetailLaporan() {
     child,
     ...(child.childTickets || []),
   ]);
-  const totalChild = allSubTasks.length;
   const completedChild = allSubTasks.filter((c) => c.status === 'SELESAI').length;
 
   const shouldShowProgressSection =

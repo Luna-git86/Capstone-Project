@@ -1,6 +1,6 @@
-// Frontend/src/pages/DashboardKadiv.tsx
-import React, { useEffect, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+// Frontend/src/pages/Kadiv/DashboardKadiv.tsx
+import { useEffect, useState, useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
@@ -12,6 +12,12 @@ import {
   Plus,
 } from 'lucide-react';
 import api from '../../services/api';
+import { getAuthDivisiNama, isKadivPelayananMedis } from '../../utils/authStorage';
+
+interface SmKadivSummary {
+  by_poliklinik: Record<string, { total_visits: number; mean_daily: number }>;
+  role_scope?: { divisi: string; accessible_poliklinik: string[] };
+}
 
 interface TicketItem {
   id: number;
@@ -49,6 +55,10 @@ export default function DashboardKadiv() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<QueueFilter>('ALL_ACTION');
+  const [smKadiv, setSmKadiv] = useState<SmKadivSummary | null>(null);
+
+  const userDivisi = profile?.divisi?.nama || getAuthDivisiNama() || '';
+  const canViewMedisAnalytics = isKadivPelayananMedis(userDivisi);
 
   const fetchDashboardData = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
@@ -81,6 +91,26 @@ export default function DashboardKadiv() {
     const interval = setInterval(() => fetchDashboardData(true), 12000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (!canViewMedisAnalytics) {
+      setSmKadiv(null);
+      return;
+    }
+    const fetchSmSummary = async () => {
+      try {
+        const res = await api.get('/sm/summary');
+        setSmKadiv(res.data?.data || null);
+      } catch {
+        // Opsional; tidak menghalangi tiket Kadiv
+      }
+    };
+    fetchSmSummary();
+  }, [canViewMedisAnalytics]);
+
+  const kadivPoliEntries = Object.entries(smKadiv?.by_poliklinik || {});
+  const kadivSmTotalVisits = kadivPoliEntries.reduce((acc, [, v]) => acc + v.total_visits, 0);
+  const kadivSmMeanDaily = kadivPoliEntries.reduce((acc, [, v]) => acc + v.mean_daily, 0);
 
   // Filter tiket aktif saja (mengabaikan SELESAI & DITOLAK)
   const activeTickets = useMemo(() => {
@@ -219,6 +249,57 @@ export default function DashboardKadiv() {
           </button>
         </div>
       </div>
+
+      {/* Banner Akses Cepat Analitik Kunjungan Divisi (Khusus Kadiv Pelayanan Medis) */}
+      {canViewMedisAnalytics && smKadiv && (
+        <div className="bg-clinical-surface border border-clinical-border rounded-2xl p-4 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="w-2.5 h-2.5 rounded-full bg-chart-forecast" />
+              <span className="text-xs font-bold uppercase tracking-wider text-clinical-ink">
+                Analitik & Proyeksi Poliklinik ({userDivisi || namaDivisi})
+              </span>
+            </div>
+            {kadivPoliEntries.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm text-clinical-body">
+                <span>
+                  Unit Terkelola:{' '}
+                  <strong className="font-mono text-clinical-ink">
+                    {kadivPoliEntries.length} Poliklinik
+                  </strong>
+                </span>
+                <span>
+                  Total Kunjungan Divisi:{' '}
+                  <strong className="font-mono text-chart-forecast">
+                    {kadivSmTotalVisits.toLocaleString('id-ID')} pasien
+                  </strong>
+                </span>
+                <span>
+                  Rata-Rata Harian Gabungan:{' '}
+                  <strong className="font-mono text-clinical-ink">
+                    {kadivSmMeanDaily.toLocaleString('id-ID', {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })}{' '}
+                    pasien/hari
+                  </strong>
+                </span>
+              </div>
+            ) : (
+              <p className="text-xs sm:text-sm text-clinical-subtle">
+                Divisi Anda tidak membawahi unit poliklinik medis secara langsung.
+              </p>
+            )}
+          </div>
+
+          <Link
+            to="/analisis-kunjungan"
+            className="px-4 py-2.5 bg-clinical-primary hover:opacity-95 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-xs text-center shrink-0"
+          >
+            Buka Analisis Kunjungan
+          </Link>
+        </div>
+      )}
 
       {/* 2. EMPAT KARTU KPI KEPUTUSAN HARIAN */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -18,7 +18,7 @@ interface Tab5Props {
 }
 
 export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liveNotes }) => {
-  const [selectedFigure, setSelectedFigure] = useState<string>('06_faktor_berpengaruh_feature_importance.png');
+  const [selectedFigure, setSelectedFigure] = useState<string>('');
   const [figureBlobUrl, setFigureBlobUrl] = useState<string | null>(null);
   const [loadingFigure, setLoadingFigure] = useState<boolean>(false);
 
@@ -56,11 +56,21 @@ export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liv
 
   if (!data || !Array.isArray(data.hypotheses) || viewStep < 1) {
     return (
-      <div className="tvlk-card rounded-2xl p-6 text-center space-y-2">
-        <p className="text-sm font-extrabold text-[#18201c]">Tab 5 Belum Dimulai</p>
-        <p className="text-xs text-[#6b7770]">
-          Klik tombol hijau <strong className="text-[#0f5c43]">Cek 3 Hipotesis Penelitian (1/3)</strong> di kanan atas untuk mengecek pembuktian hipotesis, grafik laporan penuh, dan 8 uji keamanan.
-        </p>
+      <div className="tvlk-card rounded-2xl p-5 space-y-4">
+        <PanduanPengujiBox
+          whatHappens="Memverifikasi 3 hipotesis penelitian (H1, H2, H3), melihat peringkat faktor penentu bersama 7 grafik laporan resmi, dan menjalankan 8 uji privasi otomatis."
+          stepsToCheck={[
+            'Klik tombol hijau "Cek 3 Hipotesis Penelitian (1/3)" di kanan atas untuk memulai Tab 5.',
+            'Pastikan ketiga hipotesis berstatus DITERIMA, lalu buka 7 grafik laporan resmi di Langkah 5.2.',
+            'Jalankan 8 Uji Privasi otomatis di Langkah 5.3 dan pastikan semuanya berstatus LOLOS.',
+          ]}
+        />
+        <div className="rounded-2xl bg-[#f6f8f7] border border-dashed border-[#dce7e0] p-5 text-center space-y-1.5">
+          <p className="text-sm font-extrabold text-[#18201c]">Tab 5 Siap Dimulai</p>
+          <p className="text-xs text-[#6b7770]">
+            Klik tombol hijau <strong className="text-[#0f5c43]">Cek 3 Hipotesis Penelitian (1/3)</strong> di kanan atas untuk mengecek pembuktian hipotesis, grafik laporan penuh, dan 8 uji keamanan.
+          </p>
+        </div>
       </div>
     );
   }
@@ -90,7 +100,7 @@ export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liv
           whatHappens="Memastikan ketiga hipotesis penelitian terbukti benar (DITERIMA)."
           stepsToCheck={[
             'Cek kolom Keputusan pada baris H1, H2, dan H3 — semuanya harus bertanda hijau DITERIMA.',
-            'Klik "Lihat Grafik Laporan →" di kanan atas.',
+            'Klik "Lihat Grafik Laporan" di kanan atas.',
           ]}
         />
         <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
@@ -138,7 +148,7 @@ export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liv
             stepsToCheck={[
               'Cek bagian atas: peringkat #1 faktor terpenting adalah Hari dalam Seminggu (jadwal dokter), lalu #2 Tanggal Merah.',
               'Gulir sedikit ke kotak Pratinjau Grafik Laporan Resmi di bawahnya: pilih grafik melalui dropdown atau tombol panah kiri/kanan agar grafik tampil lebar dan jelas.',
-              'Klik "Jalankan 8 Uji Privasi →" di kanan atas.',
+              'Klik "Jalankan 8 Uji Privasi" di kanan atas.',
             ]}
           />
           <div className="space-y-5">
@@ -159,6 +169,7 @@ export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liv
                     <CartesianGrid strokeDasharray="3 3" stroke={RSIA_UAT_COLORS.grid} horizontal={false} />
                     <XAxis
                       type="number"
+                      tickFormatter={(v) => formatNumId(Number(v), 2)}
                       tick={{ ...UAT_CHART_FONT, fontSize: 11, fill: RSIA_UAT_COLORS.axis }}
                     />
                     <YAxis
@@ -168,6 +179,10 @@ export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liv
                       tick={{ ...UAT_CHART_FONT, fontSize: 11, fill: '#18201c', fontWeight: 600 }}
                     />
                     <Tooltip
+                      formatter={(val: unknown) => [
+                        `${Number(val) >= 0 ? '+' : ''}${formatNumId(Number(val), 4)}`,
+                        'Dampak Ketepatan',
+                      ]}
                       contentStyle={{ ...UAT_CHART_FONT, fontSize: '12px', borderRadius: '12px' }}
                     />
                     <Bar dataKey="importance" name="Dampak Ketepatan" fill={RSIA_UAT_COLORS.actual} radius={[0, 6, 6, 0]} />
@@ -189,7 +204,9 @@ export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liv
                         <td className="py-2 px-3 text-center font-extrabold text-[#0f5c43]">{idx + 1}</td>
                         <td className="py-2 px-3 font-semibold text-[#18201c]">{fi.label}</td>
                         <td className="py-2 px-3 text-right font-extrabold text-[#0f5c43] tabular-nums">
-                          {fi.importance >= 0 ? `+${fi.importance.toFixed(4)}` : fi.importance.toFixed(4)}
+                          {fi.importance >= 0
+                            ? `+${formatNumId(fi.importance, 4)}`
+                            : formatNumId(fi.importance, 4)}
                         </td>
                       </tr>
                     ))}
@@ -289,7 +306,7 @@ export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liv
             whatHappens="Menjalankan pemeriksaan otomatis terhadap seluruh data dan model prediksi."
             stepsToCheck={[
               'Pastikan seluruh 4 kartu jaminan dan 8 hasil uji otomatis bertanda LOLOS.',
-              'Klik "Lanjut ke Tab 6 →" di kanan atas.',
+              'Klik "Lanjut ke Tab 6" di kanan atas.',
             ]}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -328,7 +345,10 @@ export const Tab5HipotesisKeamanan: React.FC<Tab5Props> = ({ data, viewStep, liv
             </div>
           )}
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
+            <div className="bg-[#f6f8f7] px-3.5 py-2 border-b border-[#dce7e0] text-xs font-extrabold text-[#18201c]">
+              Tabel Rata-Rata Meleset Prediksi per Hari (Senin–Minggu)
+            </div>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#f6f8f7] border-b border-[#dce7e0] text-[#515c56] font-bold">

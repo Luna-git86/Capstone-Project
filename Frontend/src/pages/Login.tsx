@@ -1,7 +1,7 @@
 // Frontend/src/pages/Login.tsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Sparkles, Lock, Phone } from 'lucide-react';
+import { CheckCircle2, Sparkles, Lock, Phone, Eye, EyeOff } from 'lucide-react';
 import api from '../services/api';
 import { getDashboardByRole } from '../App';
 import { setAuthSession } from '../utils/authStorage';
@@ -18,6 +18,7 @@ const Login: React.FC = () => {
     noHp: '',
     password: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [showForgotInfo, setShowForgotInfo] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -198,17 +199,28 @@ const Login: React.FC = () => {
                   Lupa Password?
                 </button>
               </div>
-              <input
-                type="password"
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                required
-                autoComplete="current-password"
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-clinical-ink placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0f5c43] focus:ring-4 focus:ring-emerald-100 transition"
-                placeholder="Masukkan password"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  autoComplete="current-password"
+                  className="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-clinical-ink placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0f5c43] focus:ring-4 focus:ring-emerald-100 transition"
+                  placeholder="Masukkan password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                  title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-xl text-slate-500 hover:text-[#0f5c43] hover:bg-emerald-50 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {showForgotInfo && (
@@ -223,7 +235,7 @@ const Login: React.FC = () => {
             <button
               type="submit"
               disabled={loading || Boolean(loginSuccess)}
-              className="w-full py-3.5 px-4 bg-[#0f5c43] hover:bg-[#0c4935] disabled:bg-slate-300 text-white font-bold rounded-2xl shadow-lg shadow-[#0f5c43]/20 transition-all duration-200 active:scale-98 flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-4 bg-[#0f5c43] hover:bg-[#0c4935] active:bg-[#0a3d2c] disabled:bg-[#0f5c43]/85 text-white font-bold rounded-2xl shadow-lg shadow-[#0f5c43]/25 opacity-100 transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait"
             >
               {loading ? (
                 <>
@@ -231,7 +243,7 @@ const Login: React.FC = () => {
                   <span>Memverifikasi Akun...</span>
                 </>
               ) : (
-                <span> Login </span>
+                <span>Masuk ke Sistem</span>
               )}
             </button>
           </form>

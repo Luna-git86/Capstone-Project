@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, RefreshCw, Send, Unlink } from 'lucide-react';
 import api from '../services/api';
-import { isTelegramLinked } from '../utils/authStorage';
+import { getAuthRole, isTelegramLinked } from '../utils/authStorage';
 import NotificationBell from './NotificationBell';
 
 interface TopbarProps {
@@ -9,6 +9,8 @@ interface TopbarProps {
 }
 
 const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
+  const userRole = getAuthRole();
+  const isPenguji = userRole === 'PENGUJI';
   const [telegramLinked, setTelegramLinked] = useState(
     isTelegramLinked()
   );
@@ -42,8 +44,10 @@ const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
   };
 
   useEffect(() => {
-    refreshTelegramStatus();
-  }, []);
+    if (!isPenguji) {
+      refreshTelegramStatus();
+    }
+  }, [isPenguji]);
 
   const handleDisconnectTelegram = async () => {
     const confirmed = window.confirm(
@@ -125,42 +129,44 @@ const Topbar: React.FC<TopbarProps> = ({ onToggleSidebar }) => {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        {telegramLinked ? (
-          <div className="hidden sm:flex items-center gap-2">
-            <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-xl bg-blue-50 text-blue-700">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500" aria-hidden="true" />
-              Telegram terhubung
-            </span>
-            <button
-              type="button"
-              onClick={handleDisconnectTelegram}
-              disabled={linking}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-50 transition-colors"
-            >
-              <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
-              {linking ? 'Memutus...' : 'Putuskan Telegram'}
-            </button>
-          </div>
-        ) : (
-          <div className="hidden sm:flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleConnectTelegram}
-              disabled={linking}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white transition-colors"
-            >
-              <Send className="w-3.5 h-3.5" aria-hidden="true" />
-              {linking ? 'Menyiapkan...' : 'Hubungkan Telegram'}
-            </button>
-            <button
-              type="button"
-              onClick={refreshTelegramStatus}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-              Periksa status
-            </button>
-          </div>
+        {!isPenguji && (
+          telegramLinked ? (
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-xl bg-blue-50 text-blue-700">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500" aria-hidden="true" />
+                Telegram terhubung
+              </span>
+              <button
+                type="button"
+                onClick={handleDisconnectTelegram}
+                disabled={linking}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-50 transition-colors"
+              >
+                <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
+                {linking ? 'Memutus...' : 'Putuskan Telegram'}
+              </button>
+            </div>
+          ) : (
+            <div className="hidden sm:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleConnectTelegram}
+                disabled={linking}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white transition-colors"
+              >
+                <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                {linking ? 'Menyiapkan...' : 'Hubungkan Telegram'}
+              </button>
+              <button
+                type="button"
+                onClick={refreshTelegramStatus}
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                Periksa status
+              </button>
+            </div>
+          )
         )}
         {/* Tombol Notifikasi Akun Interaktif & Dinamis */}
         <NotificationBell />

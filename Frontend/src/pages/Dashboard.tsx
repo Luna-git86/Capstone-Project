@@ -12,7 +12,6 @@ import {
   Sparkles,
   TrendingUp,
   Building2,
-  ExternalLink,
   AlertCircle,
   Layers,
   Award,
@@ -549,7 +548,10 @@ export default function Dashboard() {
               <span>
                 Rata-rata Harian:{' '}
                 <strong className="font-mono text-[#0f5c43] text-sm">
-                  {Math.round(smSummary.kpi_total_rs.mean_daily_visits)}
+                  {smSummary.kpi_total_rs.mean_daily_visits.toLocaleString('id-ID', {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}
                 </strong>{' '}
                 pasien/hari
               </span>
@@ -575,7 +577,7 @@ export default function Dashboard() {
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0f5c43] hover:bg-[#0c4935] text-white text-xs font-bold rounded-2xl transition-all shadow-xs shrink-0"
           >
             <span>Buka Analisis Kunjungan</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </section>
       )}

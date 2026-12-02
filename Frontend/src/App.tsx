@@ -1,6 +1,6 @@
 // Frontend/src/App.tsx
-import { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   getAuthToken,
   getAuthRole,
@@ -69,19 +69,56 @@ const ProtectedRoute = () => {
   return <Outlet />;
 };
 
+// Penjaga dedup alert agar tidak pernah terpicu 2x di React StrictMode
+let lastDeniedAlertKey = '';
+let lastDeniedAlertAt = 0;
+
+const DeniedAlertRedirect = ({
+  target,
+  alertKey,
+  message,
+}: {
+  target: string;
+  alertKey: string;
+  message: string;
+}) => {
+  const navigate = useNavigate();
+  const firedRef = useRef(false);
+
+  useEffect(() => {
+    if (firedRef.current) return;
+    firedRef.current = true;
+    const now = Date.now();
+    if (!(lastDeniedAlertKey === alertKey && now - lastDeniedAlertAt < 2500)) {
+      lastDeniedAlertKey = alertKey;
+      lastDeniedAlertAt = now;
+      window.alert(message);
+    }
+    navigate(target, { replace: true });
+  }, [alertKey, message, navigate, target]);
+
+  return null;
+};
+
 // 2. Komponen Penjaga Role (RBAC)
 const RoleProtectedRoute = ({ allowedRoles }: { allowedRoles: string[] }) => {
   const token = getAuthToken();
   const role = getAuthRole();
+  const location = useLocation();
 
   if (!token || !role) {
     return <Navigate to="/login" replace />;
   }
 
-  // Jika mencoba mengakses URL di luar wewenangnya, tampilkan peringatan Akses Ditolak
+  // Jika mencoba mengakses URL di luar wewenangnya, tampilkan peringatan Akses Ditolak tepat 1 kali
   if (!allowedRoles.includes(role)) {
-    alert('Akses Ditolak! Anda tidak memiliki wewenang untuk mengakses halaman ini.');
-    return <Navigate to={getDashboardByRole(role)} replace />;
+    return (
+      <DeniedAlertRedirect
+        target={getDashboardByRole(role)}
+        alertKey={`role:${role}:${location.pathname}`}
+        message="Akses Ditolak! Anda tidak memiliki wewenang untuk mengakses halaman ini."
+      />
+    );
   }
 
   return <Outlet />;
@@ -92,14 +129,20 @@ const AnalisisKunjunganProtectedRoute = () => {
   const token = getAuthToken();
   const role = getAuthRole();
   const divisi = getAuthDivisiNama('');
+  const location = useLocation();
 
   if (!token || !role) {
     return <Navigate to="/login" replace />;
   }
 
   if (!canAccessAnalisisKunjungan(role, divisi)) {
-    alert('Akses Ditolak! Menu Analisis Kunjungan hanya tersedia untuk Direktur dan Kepala Divisi Pelayanan Medis.');
-    return <Navigate to={getDashboardByRole(role)} replace />;
+    return (
+      <DeniedAlertRedirect
+        target={getDashboardByRole(role)}
+        alertKey={`analisis:${role}:${divisi}:${location.pathname}`}
+        message="Akses Ditolak! Menu Analisis Kunjungan hanya tersedia untuk Direktur dan Kepala Divisi Pelayanan Medis."
+      />
+    );
   }
 
   return <Outlet />;
@@ -116,6 +159,8 @@ const DynamicDocumentTitle = () => {
 
     if (location.pathname === '/login' || !token) {
       document.title = 'Selamat datang di menu login';
+    } else if (location.pathname === '/analisis-kunjungan') {
+      document.title = "Analisis Kunjungan - RSIA Qurrata A'yun";
     } else {
       const roleMap: Record<string, string> = {
         ADMIN: 'Admin',

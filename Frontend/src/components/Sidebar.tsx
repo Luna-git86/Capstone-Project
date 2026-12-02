@@ -60,18 +60,20 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onClose }) => {
         )}
       </div>
 
-      <div className="relative mx-4 mb-2 p-3.5 rounded-2xl bg-white/10 backdrop-blur-sm min-w-0 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-brand-peach text-brand-deep font-extrabold text-sm flex items-center justify-center shrink-0">
+      <div className="relative mx-4 mb-2 p-3 rounded-2xl bg-white/10 backdrop-blur-sm min-w-0 flex items-start gap-2.5">
+        <div className="w-9 h-9 mt-0.5 rounded-full bg-brand-peach text-brand-deep font-extrabold text-xs flex items-center justify-center shrink-0">
           {getInitials(userName)}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-white truncate">{userName}</p>
-          <div className="mt-1 flex flex-wrap gap-1 min-w-0">
-            <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-white text-brand-deep rounded-full uppercase tracking-wide truncate max-w-full">
+          <p className="text-[13px] font-bold text-white leading-snug break-words" title={userName}>
+            {userName}
+          </p>
+          <div className="mt-1.5 flex flex-wrap gap-1 min-w-0">
+            <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-white text-brand-deep rounded-full uppercase tracking-wide">
               {userRole}
             </span>
             {userRole !== 'ADMIN' && userDivisi && (
-              <span className="inline-block px-2 py-0.5 text-[10px] font-semibold bg-white/15 text-white rounded-full truncate max-w-full">
+              <span className="inline-block px-2 py-0.5 text-[10px] font-semibold bg-white/15 text-white rounded-lg leading-tight break-words">
                 {userDivisi}
               </span>
             )}

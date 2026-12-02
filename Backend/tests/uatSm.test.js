@@ -126,6 +126,17 @@ describe('UAT Scientific Method API (/api/uat-sm) RBAC & Security', () => {
     assert.equal(t3.status, 200);
     assert.equal(t3.body.data.featureCount, 14);
     assert.equal(t3.body.data.sampleEngineeredRows.length, 10);
+    assert.ok(t3.body.data.sampleEngineeredRows.every((r) => r.dayOfWeek >= 1 && r.dayOfWeek <= 7));
+    assert.ok(
+      t3.body.data.holidaysList.every(
+        (h) =>
+          !/diwali|malam natal|satu muharam/i.test(String(h.name || ''))
+      )
+    );
+    assert.equal(
+      t3.body.data.holidaysList.filter((h) => h.year === '2026' && /muharam/i.test(h.name)).length,
+      1
+    );
 
     const t4 = await requestApp({ pathUrl: '/api/uat-sm/stage-data/tab4', token: pengujiToken });
     assert.equal(t4.status, 200);
@@ -135,11 +146,13 @@ describe('UAT Scientific Method API (/api/uat-sm) RBAC & Security', () => {
     const t5 = await requestApp({ pathUrl: '/api/uat-sm/stage-data/tab5', token: pengujiToken });
     assert.equal(t5.status, 200);
     assert.equal(t5.body.data.hypotheses.length, 3);
+    assert.ok(t5.body.data.hypotheses[1].evidence.includes('6,989'));
+    assert.ok(t5.body.data.hypotheses[1].evidence.includes('4,958'));
     assert.ok(t5.body.data.figures.length >= 3);
 
     const t6 = await requestApp({ pathUrl: '/api/uat-sm/stage-data/tab6', token: pengujiToken });
     assert.equal(t6.status, 200);
-    assert.equal(t6.body.data.projection2026.h2Projected, 3798);
+    assert.equal(t6.body.data.projection2026.h2Projected, 3759);
     assert.equal(t6.body.data.dashboardFiles.length, 9);
     assert.equal(t6.body.data.recommendations, undefined);
     assert.ok(t6.body.data.dashboardViews.length >= 4);

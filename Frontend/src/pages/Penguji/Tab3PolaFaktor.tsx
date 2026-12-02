@@ -43,11 +43,21 @@ export const Tab3PolaFaktor: React.FC<Tab3Props> = ({ data, viewStep, liveNotes 
 
   if (!data || !data.calendarAverages || viewStep < 1) {
     return (
-      <div className="tvlk-card rounded-2xl p-6 text-center space-y-2">
-        <p className="text-sm font-extrabold text-[#18201c]">Tab 3 Belum Dimulai</p>
-        <p className="text-xs text-[#6b7770]">
-          Klik tombol hijau <strong className="text-[#0f5c43]">Lihat Pola Hari &amp; Libur (1/3)</strong> di kanan atas untuk melihat pengaruh hari kerja, tanggal merah, dan peta jam sibuk RSIA.
-        </p>
+      <div className="tvlk-card rounded-2xl p-5 space-y-4">
+        <PanduanPengujiBox
+          whatHappens="Membandingkan keramaian pasien antara hari kerja, akhir pekan, dan hari libur nasional, lalu menyusun 14 faktor kalender serta peta jam sibuk."
+          stepsToCheck={[
+            'Klik tombol hijau "Lihat Pola Hari & Libur (1/3)" di kanan atas untuk memulai Tab 3.',
+            'Cocokkan angka rata-rata kunjungan Hari Kerja, Akhir Pekan, dan Hari Libur.',
+            'Lanjutkan ke Langkah 3.2 (14 Faktor H-7) dan Langkah 3.3 (Matriks Jam Sibuk & Daftar Tanggal Merah).',
+          ]}
+        />
+        <div className="rounded-2xl bg-[#f6f8f7] border border-dashed border-[#dce7e0] p-5 text-center space-y-1.5">
+          <p className="text-sm font-extrabold text-[#18201c]">Tab 3 Siap Dimulai</p>
+          <p className="text-xs text-[#6b7770]">
+            Klik tombol hijau <strong className="text-[#0f5c43]">Lihat Pola Hari &amp; Libur (1/3)</strong> di kanan atas untuk melihat pengaruh hari kerja, tanggal merah, dan peta jam sibuk RSIA.
+          </p>
+        </div>
       </div>
     );
   }
@@ -69,8 +79,8 @@ export const Tab3PolaFaktor: React.FC<Tab3Props> = ({ data, viewStep, liveNotes 
         <PanduanPengujiBox
           whatHappens="Membuktikan jumlah pasien sangat dipengaruhi hari praktik dokter dan tanggal merah."
           stepsToCheck={[
-            'Bandingkan 3 angka rata-rata pada tabel: Hari Kerja (33,31 pasien) lebih ramai daripada Akhir Pekan (23,75) dan Hari Libur (26,62).',
-            'Klik "Susun 14 Faktor Prediksi →" di kanan atas.',
+            `Bandingkan 3 angka rata-rata pada tabel: Hari Kerja (${formatNumId(data.calendarAverages.workday, 2)} pasien) lebih ramai daripada Akhir Pekan (${formatNumId(data.calendarAverages.weekend, 2)}) dan Hari Libur (${formatNumId(data.calendarAverages.holiday, 2)}).`,
+            'Klik "Susun 14 Faktor Prediksi" di kanan atas.',
           ]}
         />
         <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
@@ -125,8 +135,8 @@ export const Tab3PolaFaktor: React.FC<Tab3Props> = ({ data, viewStep, liveNotes 
             whatHappens="Menyiapkan 14 informasi penentu prediksi dari kalender, libur nasional, dan data minggu-minggu sebelumnya (tanpa mencontek hari besok)."
             stepsToCheck={[
               'Cek tabel 14 Faktor Penentu dan kotak peringatan orange di bawahnya (jumlah dokter hari-H sengaja dikecualikan).',
-              'Cek tabel 10 baris contoh di bagian bawah untuk memastikan seluruh kolom faktor terisi angka.',
-              'Klik "Lihat Libur & Jam Sibuk →" di kanan atas.',
+              'Cek tabel 10 baris contoh di bagian bawah untuk memastikan seluruh kolom faktor terisi angka (Kode Hari: Senin=1 s.d. Minggu=7).',
+              'Klik "Lihat Libur & Jam Sibuk" di kanan atas.',
             ]}
           />
           <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
@@ -169,7 +179,7 @@ export const Tab3PolaFaktor: React.FC<Tab3Props> = ({ data, viewStep, liveNotes 
                     <th className="py-2 px-3">Tanggal</th>
                     <th className="py-2 px-3">Hari</th>
                     <th className="py-2 px-3 text-right">Pasien Nyata</th>
-                    <th className="py-2 px-3 text-center">Kode Hari</th>
+                    <th className="py-2 px-3 text-center">Kode Hari (1–7)</th>
                     <th className="py-2 px-3 text-center">Akhir Pekan</th>
                     <th className="py-2 px-3 text-center">Libur</th>
                     <th className="py-2 px-3 text-center">Ramadan</th>
@@ -218,8 +228,8 @@ export const Tab3PolaFaktor: React.FC<Tab3Props> = ({ data, viewStep, liveNotes 
             whatHappens="Mengecek jam padat kunjungan per poliklinik dan daftar hari libur resmi tahun 2023–2026."
             stepsToCheck={[
               'Pada Matriks Jam Kedatangan: pilih unit di dropdown (mis. UNIT IGD atau OBGYN), lalu klik "Tampilkan 24 Jam".',
-              'Pada panel Daftar Tanggal Merah di bawahnya: ubah dropdown Tahun Libur (mis. ke "Semua Tahun").',
-              'Klik "Lanjut ke Tab 4 →" di kanan atas.',
+              'Pada panel Daftar Tanggal Merah di bawahnya: ubah dropdown Tahun Libur (mis. ke "Semua Tahun (2023–2026)").',
+              'Klik "Lanjut ke Tab 4" di kanan atas.',
             ]}
           />
           <div className="space-y-4">
@@ -301,7 +311,7 @@ export const Tab3PolaFaktor: React.FC<Tab3Props> = ({ data, viewStep, liveNotes 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-extrabold text-[#18201c] flex items-center gap-1.5">
                   <CalendarDays className="w-4 h-4 text-[#0f5c43]" />
-                  Tanggal Merah &amp; Cuti Terdeteksi ({holidaysFiltered.length})
+                  Daftar Tanggal Merah &amp; Cuti Terdeteksi ({formatNumId(holidaysFiltered.length)})
                 </span>
                 <select
                   aria-label="Filter Tahun Libur"
