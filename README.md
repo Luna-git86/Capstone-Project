@@ -13,7 +13,7 @@ Aplikasi berbasis web untuk manajemen tiket operasional fasilitas rumah sakit, p
   `MENUNGGU_TRIASE` → `DIPROSES` → `MENUNGGU_VALIDASI` → `SELESAI` / `HOLD_ESKALASI` / `DITOLAK`.
 
 ### 2. Kontrol Akses Berbasis Peran (RBAC) & Isolasi Data
-- **6 Peran Pengguna**: `ADMIN`, `DIREKTUR`, `KADIV`, `KOORDINATOR`, `STAF`, dan `PENGUJI`.
+- **5 Peran Pengguna**: `ADMIN`, `DIREKTUR`, `KADIV`, `KOORDINATOR`, `STAF`
 - Isolasi data divisi untuk Kepala Divisi serta pemisahan wewenang (*Segregation of Duties*) agar pelaksana tugas tidak memvalidasi pekerjaannya sendiri.
 - Bebas data Rekam Medis Elektronik (RME) pada seluruh alur e-ticketing, notifikasi, dan laporan SLA.
 
