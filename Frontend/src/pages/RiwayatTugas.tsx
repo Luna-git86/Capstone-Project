@@ -279,43 +279,34 @@ export default function RiwayatTugas() {
   ]);
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 pb-28 md:pb-12">
+    <div className="rsia-page">
       {/* Header Info */}
-      <div className="bg-gradient-to-r from-emerald-50 via-white to-teal-50/40 rounded-3xl p-5 md:p-6 border border-emerald-100/70 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="text-sm font-bold text-slate-800">{userName}</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-xs font-bold text-[#0f5c43] bg-emerald-100/80 px-2.5 py-1 rounded-full uppercase tracking-wider">
-                {userRole}
-              </span>
-              <span className="text-xs font-medium text-slate-600 bg-white px-2.5 py-1 rounded-full border border-slate-200">
-                {userDivisi || "RSIA Qurrata A'yun"}
-              </span>
-            </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              Riwayat Penyelesaian Tugas
-              <Sparkles className="w-6 h-6 text-[#f47a45]" />
-            </h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Arsip tugas yang telah diselesaikan dan disetujui oleh penanggung jawab.
-            </p>
-          </div>
+      <div className="rsia-page-header">
+        <div>
+          <p className="rsia-eyebrow">
+            {userRole} • {userDivisi || "RSIA Qurrata A'yun"}
+          </p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5 flex items-center gap-2">
+            <span>Riwayat Penyelesaian Tugas</span>
+            <Sparkles className="w-5 h-5 text-[#f47a45]" />
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Arsip tugas yang telah diselesaikan dan disetujui oleh penanggung jawab ({userName}).
+          </p>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-2xl flex items-center gap-2 shadow-sm">
+        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-xl flex items-center gap-2">
           <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Main Container: Sidebar Kiri (Sub-Nav + Filter) & Konten Kanan */}
-      <div className="flex flex-col lg:flex-row items-start gap-6">
-        {/* KOLOM KIRI */}
-        <div className="w-full lg:w-64 shrink-0 space-y-4 [&>*]:w-full">
+      {/* Main Container: Grid 12 Kolom — Sidebar Filter (3/12) & Konten Arsip (9/12) */}
+      <div className="rsia-grid">
+        {/* KOLOM KIRI (3/12) */}
+        <div className="lg:col-span-3 space-y-4 [&>*]:w-full">
           <TaskSubNav
             currentTab="RIWAYAT"
             activeCount={activeCount}
@@ -324,7 +315,7 @@ export default function RiwayatTugas() {
           />
 
           {/* PANEL FILTER SIDEBAR */}
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs divide-y divide-slate-100">
+          <div className="rsia-panel p-4 divide-y divide-slate-100">
             <div className="flex items-center justify-between pb-3">
               <div className="flex items-center gap-2 text-slate-800">
                 <SlidersHorizontal className="w-4 h-4 text-[#0f5c43]" />
@@ -474,8 +465,8 @@ export default function RiwayatTugas() {
           </div>
         </div>
 
-        {/* KOLOM KANAN */}
-        <div className="flex-1 w-full space-y-6">
+        {/* KOLOM KANAN (9/12) */}
+        <div className="lg:col-span-9 min-w-0 space-y-5">
           {/* Search & Time Filter Bar */}
           <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
             <div className="flex flex-col sm:flex-row gap-3 justify-between items-center">

@@ -28,11 +28,21 @@ interface Tab6Props {
 export const Tab6ProyeksiDashboard: React.FC<Tab6Props> = ({ data, viewStep, liveNotes }) => {
   if (!data || !data.projection2026 || viewStep < 1) {
     return (
-      <div className="tvlk-card rounded-2xl p-6 text-center space-y-2">
-        <p className="text-sm font-extrabold text-[#18201c]">Tab 6 Belum Dimulai</p>
-        <p className="text-xs text-[#6b7770]">
-          Klik tombol hijau <strong className="text-[#0f5c43]">Lihat Proyeksi Jul–Des 2026 (1/3)</strong> di kanan atas untuk mengecek proyeksi dan kesiapan Dashboard Analisis Kunjungan.
-        </p>
+      <div className="tvlk-card rounded-2xl p-5 space-y-4">
+        <PanduanPengujiBox
+          whatHappens="Menampilkan proyeksi kunjungan Semester II 2026 (Jul–Des 2026), mengecek kesiapan 9 paket data bebas identitas, serta panduan uji dashboard untuk Direktur dan Kadiv."
+          stepsToCheck={[
+            'Klik tombol hijau "Lihat Proyeksi Jul–Des 2026 (1/3)" di kanan atas untuk memulai Tab 6.',
+            'Periksa 3 kartu angka proyeksi, grafik batang berdampingan, dan 2 tabel rincian di Langkah 6.1.',
+            'Lanjutkan ke Langkah 6.2 (cek 9/9 paket data) dan Langkah 6.3 hingga progres mencapai 17 / 17 Langkah Selesai.',
+          ]}
+        />
+        <div className="rounded-2xl bg-[#f6f8f7] border border-dashed border-[#dce7e0] p-5 text-center space-y-1.5">
+          <p className="text-sm font-extrabold text-[#18201c]">Tab 6 Siap Dimulai</p>
+          <p className="text-xs text-[#6b7770]">
+            Klik tombol hijau <strong className="text-[#0f5c43]">Lihat Proyeksi Jul–Des 2026 (1/3)</strong> di kanan atas untuk mengecek proyeksi dan kesiapan Dashboard Analisis Kunjungan.
+          </p>
+        </div>
       </div>
     );
   }
@@ -41,6 +51,11 @@ export const Tab6ProyeksiDashboard: React.FC<Tab6Props> = ({ data, viewStep, liv
   const unitH2List = Array.isArray(data.unitH2List) ? data.unitH2List : [];
   const dashboardFiles = Array.isArray(data.dashboardFiles) ? data.dashboardFiles : [];
   const dashboardViews = Array.isArray(data.dashboardViews) ? data.dashboardViews : [];
+  const histMonthVals = monthlyH2Series.map((m) => m.histgb);
+  const minMonthlyHist = histMonthVals.length > 0 ? Math.min(...histMonthVals) : 606;
+  const maxMonthlyHist = histMonthVals.length > 0 ? Math.max(...histMonthVals) : 643;
+  const sumRoundedHistMonths = monthlyH2Series.reduce((acc, m) => acc + m.histgb, 0);
+  const roundingDiffH2 = Math.abs(sumRoundedHistMonths - (data.projection2026.h2Projected || 0));
 
   return (
     <div className="space-y-4">
@@ -55,9 +70,9 @@ export const Tab6ProyeksiDashboard: React.FC<Tab6Props> = ({ data, viewStep, liv
         <PanduanPengujiBox
           whatHappens="Menampilkan perkiraan kunjungan 184 hari ke depan (Jul–Des 2026) untuk Total RS dan 4 poliklinik utama."
           stepsToCheck={[
-            'Cek 3 kartu ringkasan: Proyeksi Jul–Des 2026 (3.798 pasien), Realisasi Jan–Jun 2026 (4.044), dan Estimasi Setahun (7.842).',
+            `Cek 3 kartu ringkasan: Proyeksi Jul–Des 2026 (${formatNumId(data.projection2026.h2Projected)} pasien), Realisasi Jan–Jun 2026 (${formatNumId(data.projection2026.h1Actual)}), dan Estimasi Setahun (${formatNumId(data.projection2026.fullYearEst)}).`,
             'Bandingkan kedua batang berdampingan pada grafik bulanan (oranye = HistGB vs ungu = NB GLM), lalu cek angkanya pada tabel di bawah.',
-            'Klik "Cek Kesiapan Data Dashboard →" di kanan atas.',
+            'Klik "Cek Kesiapan Data Dashboard" di kanan atas.',
           ]}
         />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -66,7 +81,9 @@ export const Tab6ProyeksiDashboard: React.FC<Tab6Props> = ({ data, viewStep, liv
             <p className="text-2xl font-extrabold text-[#d95d28] tabular-nums mt-1">
               {formatNumId(data.projection2026.h2Projected)} pasien
             </p>
-            <p className="text-[11px] text-[#3c4641] mt-0.5">Sekitar 617–640 pasien per bulan</p>
+            <p className="text-[11px] text-[#3c4641] mt-0.5">
+              Sekitar {formatNumId(minMonthlyHist)}–{formatNumId(maxMonthlyHist)} pasien per bulan
+            </p>
           </div>
           <div className="rounded-2xl bg-[#edf8f2] border border-[#ace2c5] p-4">
             <p className="text-[11px] font-bold uppercase text-[#186b46]">Realisasi Jan–Jun 2026</p>
@@ -232,6 +249,9 @@ export const Tab6ProyeksiDashboard: React.FC<Tab6Props> = ({ data, viewStep, liv
             </tbody>
           </table>
         </div>
+        <p className="text-[11px] text-[#515c56] leading-relaxed px-1">
+          <strong>Catatan:</strong> Selisih {formatNumId(roundingDiffH2)} pasien antara jumlah pembulatan tiap bulan ({formatNumId(sumRoundedHistMonths)}) dan total 6 bulan ({formatNumId(data.projection2026.h2Projected)}) wajar karena pembulatan pecahan harian.
+        </p>
         </StepSectionCard>
       )}
 
@@ -248,7 +268,7 @@ export const Tab6ProyeksiDashboard: React.FC<Tab6Props> = ({ data, viewStep, liv
             whatHappens="Menyiapkan 9 paket data ringkas untuk halaman Beranda dan Analisis Kunjungan."
             stepsToCheck={[
               'Pastikan status hijau tertulis "9 / 9 Paket Lengkap & Bebas Identitas" dan seluruh baris berstatus Siap.',
-              'Klik "Lihat Panduan Uji Role →" di kanan atas.',
+              'Klik "Lihat Panduan Uji Role" di kanan atas.',
             ]}
           />
           <div className="flex items-center justify-between gap-2 rounded-xl bg-[#edf8f2] border border-[#93d1ae] px-3.5 py-2.5">
@@ -276,7 +296,9 @@ export const Tab6ProyeksiDashboard: React.FC<Tab6Props> = ({ data, viewStep, liv
                     <td className="py-2 px-3 text-center font-bold text-[#0f5c43]">{idx + 1}</td>
                     <td className="py-2 px-3 font-bold text-[#18201c]">{f.label}</td>
                     <td className="py-2 px-3 text-[#6b7770]">{f.file}</td>
-                    <td className="py-2 px-3 text-right tabular-nums text-[#3c4641]">{f.sizeKb} KB</td>
+                    <td className="py-2 px-3 text-right tabular-nums text-[#3c4641]">
+                      {formatNumId(f.sizeKb, 1)} KB
+                    </td>
                     <td className="py-2 px-3 text-center">
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
@@ -378,7 +400,7 @@ export const Tab6ProyeksiDashboard: React.FC<Tab6Props> = ({ data, viewStep, liv
                   <td className="py-2 px-3 text-[#6b7770]">Menjaga grafik tetap mudah dibaca</td>
                 </tr>
                 <tr className="hover:bg-[#edf8f2]/40">
-                  <td className="py-2 px-3 font-extrabold text-[#0f5c43]">Grafik / Poliklinik / Jam Sibuk 24J (+ Buka Matriks 24 Jam →)</td>
+                  <td className="py-2 px-3 font-extrabold text-[#0f5c43]">Grafik / Poliklinik / Jam Sibuk 24J (+ Buka Matriks 24 Jam)</td>
                   <td className="py-2 px-3 text-[#3c4641]">Memperbesar salah satu panel: grafik utama, daftar porsi poliklinik &amp; penjamin, atau tabel jam kedatangan 24 jam.</td>
                   <td className="py-2 px-3 text-[#6b7770]">Membantu pembacaan nyaman di layar kecil/laptop</td>
                 </tr>

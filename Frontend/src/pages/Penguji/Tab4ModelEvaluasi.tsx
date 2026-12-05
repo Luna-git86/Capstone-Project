@@ -51,11 +51,21 @@ export const Tab4ModelEvaluasi: React.FC<Tab4Props> = ({ data, viewStep, liveNot
 
   if (!data || !data.testPeriod || viewStep < 1) {
     return (
-      <div className="tvlk-card rounded-2xl p-6 text-center space-y-2">
-        <p className="text-sm font-extrabold text-[#18201c]">Tab 4 Belum Dimulai</p>
-        <p className="text-xs text-[#6b7770]">
-          Klik tombol hijau <strong className="text-[#0f5c43]">Latih Model Prediksi (1/3)</strong> di kanan atas untuk melatih model perkiraan dan menguji ketepatannya pada data 2026.
-        </p>
+      <div className="tvlk-card rounded-2xl p-5 space-y-4">
+        <PanduanPengujiBox
+          whatHappens="Melatih 2 model prediksi (HistGradientBoosting dan Negative Binomial GLM) pada data 2023–2025 lalu mengadu ketepatannya melawan cara manual (Seasonal Naive) di data uji 2026."
+          stepsToCheck={[
+            'Klik tombol hijau "Latih Model Prediksi (1/3)" di kanan atas (proses melatih model membutuhkan waktu ±20 detik).',
+            'Periksa 3 kartu metode prediksi, lalu lanjutkan ke Langkah 4.2 untuk melihat penurunan kesalahan prediksi (MAE) sebesar 29,06%.',
+            'Lanjutkan ke Langkah 4.3 untuk menguji grafik harian dan filter bulan/unit.',
+          ]}
+        />
+        <div className="rounded-2xl bg-[#f6f8f7] border border-dashed border-[#dce7e0] p-5 text-center space-y-1.5">
+          <p className="text-sm font-extrabold text-[#18201c]">Tab 4 Siap Dimulai</p>
+          <p className="text-xs text-[#6b7770]">
+            Klik tombol hijau <strong className="text-[#0f5c43]">Latih Model Prediksi (1/3)</strong> di kanan atas untuk melatih model perkiraan dan menguji ketepatannya pada data 2026.
+          </p>
+        </div>
       </div>
     );
   }
@@ -63,6 +73,9 @@ export const Tab4ModelEvaluasi: React.FC<Tab4Props> = ({ data, viewStep, liveNot
   const leaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
   const poliLeaderboard = Array.isArray(data.poliLeaderboard) ? data.poliLeaderboard : [];
   const testSeriesUnits = Array.isArray(data.testSeriesUnits) ? data.testSeriesUnits : [];
+  const hgbRow = leaderboard.find((r) => r.key === 'HistGradientBoosting');
+  const nbRow = leaderboard.find((r) => r.key === 'Negative Binomial GLM');
+  const naiveRow = leaderboard.find((r) => r.key === 'Seasonal Naive');
 
   return (
     <div className="space-y-4">
@@ -79,7 +92,7 @@ export const Tab4ModelEvaluasi: React.FC<Tab4Props> = ({ data, viewStep, liveNot
           whatHappens="Melatih dua model sistem (HistGB dan NB GLM) dari data latih 2023–2025."
           stepsToCheck={[
             'Pastikan tampil 3 kartu penjelasan metode (HistGradientBoosting, Negative Binomial GLM, dan Seasonal Naive) tanpa error.',
-            'Klik "Uji Ketepatan Data 2026 →" di kanan atas untuk melihat skor akurasinya.',
+            'Klik "Uji Ketepatan Data 2026" di kanan atas untuk melihat skor akurasinya.',
           ]}
         />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -96,7 +109,7 @@ export const Tab4ModelEvaluasi: React.FC<Tab4Props> = ({ data, viewStep, liveNot
           <div className="rounded-2xl border border-[#c8cbfb] bg-[#f0f1fe] p-4 space-y-1.5">
             <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#5a5fe0] text-white">
               <Scale className="w-3.5 h-3.5" />
-              Model Utama 2 (Statistik Cacah)
+              Model Utama 2 (Statistik Jumlah Pasien)
             </span>
             <h4 className="text-sm font-extrabold text-[#18201c]">Negative Binomial GLM</h4>
             <p className="text-xs text-[#3c4641] leading-relaxed">
@@ -128,9 +141,9 @@ export const Tab4ModelEvaluasi: React.FC<Tab4Props> = ({ data, viewStep, liveNot
           <PanduanPengujiBox
             whatHappens="Menguji ketepatan ketiga metode pada 181 hari data Jan–Jun 2026 yang belum pernah dilihat saat pelatihan."
             stepsToCheck={[
-              'Cek spanduk hijau: kesalahan prediksi harus turun ~29,06% dibanding cara manual dengan model terbaik HistGradientBoosting.',
-              'Cek dua tabel skor: rata-rata meleset HistGB (4,958) & NB GLM (4,985) lebih kecil daripada Seasonal Naive (6,989).',
-              'Klik "Lihat Grafik Uji Harian →" di kanan atas.',
+              `Cek spanduk hijau: kesalahan prediksi turun ${formatNumId(data.maeReductionPct, 2)}% dibanding cara manual dengan model terbaik ${data.bestModel}.`,
+              `Cek dua tabel skor: rata-rata meleset HistGB (${formatNumId(hgbRow?.mae ?? 4.958, 3)}) & NB GLM (${formatNumId(nbRow?.mae ?? 4.965, 3)}) lebih kecil daripada Seasonal Naive (${formatNumId(naiveRow?.mae ?? 6.989, 3)}).`,
+              'Klik "Lihat Grafik Uji Harian" di kanan atas.',
             ]}
           />
           <div className="rounded-2xl bg-[#edf8f2] border border-[#93d1ae] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -224,6 +237,9 @@ export const Tab4ModelEvaluasi: React.FC<Tab4Props> = ({ data, viewStep, liveNot
                 </tbody>
               </table>
             </div>
+            <p className="text-[11px] text-[#515c56] leading-relaxed px-1">
+              <strong>Catatan:</strong> Persentase selisih Poliklinik Anak tampak lebih besar karena rata-rata kunjungan hariannya kecil (±2–3 pasien/hari), meski rata-rata melesetnya hanya sekitar 1–2 pasien/hari.
+            </p>
           </div>
         </StepSectionCard>
       )}
@@ -241,7 +257,7 @@ export const Tab4ModelEvaluasi: React.FC<Tab4Props> = ({ data, viewStep, liveNot
             stepsToCheck={[
               'Ubah dropdown Unit dan Bulan (mis. ke "Maret 2026 (Ramadan & Idulfitri)") untuk memastikan grafik dan tabel harian di bawahnya ikut berubah.',
               'Arahkan kursor ke garis grafik, lalu cocokkan angkanya dengan tabel tanggal di bawah grafik.',
-              'Klik "Lanjut ke Tab 5 →" di kanan atas.',
+              'Klik "Lanjut ke Tab 5" di kanan atas.',
             ]}
           />
           <div className="flex flex-wrap items-center gap-2.5">
@@ -288,6 +304,10 @@ export const Tab4ModelEvaluasi: React.FC<Tab4Props> = ({ data, viewStep, liveNot
                   tick={{ ...UAT_CHART_FONT, fontSize: 11, fill: RSIA_UAT_COLORS.axis }}
                 />
                 <Tooltip
+                  formatter={(value: unknown, name?: string | number) => [
+                    `${formatNumId(Number(value), 1)} pasien`,
+                    String(name || ''),
+                  ]}
                   contentStyle={{
                     ...UAT_CHART_FONT,
                     borderRadius: '14px',

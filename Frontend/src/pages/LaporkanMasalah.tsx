@@ -252,24 +252,25 @@ export default function LaporkanMasalah() {
   };
 
   return (
-    <div className="min-h-screen bg-clinical-bg pb-28 md:pb-12">
-      {/* Top Banner Header */}
-      <div className="bg-clinical-surface border-b border-clinical-border px-4 py-5 md:py-6 sm:px-6 shadow-xs">
-        <div className="max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange-soft text-brand-orange text-xs font-bold uppercase tracking-wider mb-2">
-            <TriangleAlert className="w-3.5 h-3.5" />
+    <div className="rsia-page">
+      {/* Header Halaman */}
+      <div className="rsia-page-header">
+        <div>
+          <p className="rsia-eyebrow flex items-center gap-1.5">
+            <TriangleAlert className="w-3.5 h-3.5 text-brand-orange" />
             <span>Pengajuan Tiket Keluhan</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-clinical-ink tracking-tight">
+          </p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-clinical-ink tracking-tight mt-0.5">
             Laporkan Masalah / Kerusakan Fasilitas
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-relaxed">
             Laporkan kendala fasilitas, alat kesehatan, atau sistem IT agar segera ditugaskan kepada petugas lapangan terkait.
           </p>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+      <div className="rsia-grid">
+        <div className="lg:col-span-8 space-y-5">
         {/* Pesan Sukses Tiket Dibuat */}
         {createdTicket && (
           <div
@@ -560,11 +561,11 @@ export default function LaporkanMasalah() {
 
           {/* Sticky Submit Bar di Mobile */}
           <div className="fixed bottom-16 left-0 right-0 z-30 p-4 bg-clinical-surface/95 backdrop-blur-md border-t border-clinical-border md:static md:p-0 md:bg-transparent md:border-0">
-            <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+            <div className="w-full flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="hidden sm:inline-flex h-12 px-6 rounded-2xl border border-clinical-border bg-white text-clinical-ink font-bold text-sm hover:bg-slate-50 transition"
+                className="hidden sm:inline-flex h-11 px-5 rounded-lg border border-clinical-border bg-white text-clinical-ink font-bold text-sm hover:bg-slate-50 transition items-center"
               >
                 Batal
               </button>
@@ -572,7 +573,7 @@ export default function LaporkanMasalah() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 sm:flex-initial h-12 px-8 bg-brand-orange hover:bg-brand-orange/90 active:scale-98 disabled:opacity-50 text-white font-extrabold text-sm rounded-2xl shadow-md shadow-brand-orange/20 transition flex items-center justify-center gap-2"
+                className="flex-1 sm:flex-initial h-11 px-6 bg-brand-orange hover:bg-[#e06934] disabled:opacity-50 text-white font-extrabold text-sm rounded-lg shadow-xs transition flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <span>Mengirim Data...</span>
@@ -586,6 +587,50 @@ export default function LaporkanMasalah() {
             </div>
           </div>
         </form>
+        </div>
+
+        {/* KOLOM KANAN (4/12): Panduan & Alur Penanganan Laporan */}
+        <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+          <div className="rsia-panel">
+            <div className="rsia-panel-header">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Alur Tindak Lanjut Laporan
+              </h2>
+            </div>
+            <ol className="p-5 space-y-3.5 text-xs text-slate-600">
+              <li className="flex gap-3">
+                <span className="w-6 h-6 rounded-md bg-brand-deep text-white font-bold flex items-center justify-center shrink-0 tabular-nums">1</span>
+                <div>
+                  <p className="font-bold text-slate-800">Pengajuan Tiket</p>
+                  <p className="mt-0.5 leading-relaxed">Laporan masuk ke antrean triase Koordinator divisi tujuan secara otomatis.</p>
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <span className="w-6 h-6 rounded-md bg-blue-100 text-brand-deep font-bold flex items-center justify-center shrink-0 tabular-nums">2</span>
+                <div>
+                  <p className="font-bold text-slate-800">Penugasan &amp; SLA</p>
+                  <p className="mt-0.5 leading-relaxed">Koordinator menentukan staf pelaksana dan target batas waktu pengerjaan.</p>
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <span className="w-6 h-6 rounded-md bg-blue-100 text-brand-deep font-bold flex items-center justify-center shrink-0 tabular-nums">3</span>
+                <div>
+                  <p className="font-bold text-slate-800">Validasi &amp; Selesai</p>
+                  <p className="mt-0.5 leading-relaxed">Staf mengunggah foto bukti perbaikan dan atasan memverifikasi hasil kerja.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div className="rsia-panel p-5 space-y-2">
+            <p className="rsia-eyebrow">Tips Pelaporan Cepat</p>
+            <ul className="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Cantumkan lokasi ruangan/lantai secara spesifik.</li>
+              <li>Sertakan foto kondisi kerusakan untuk mempercepat triase teknis.</li>
+              <li>Status laporan dapat dipantau kapan saja di menu Riwayat Laporan.</li>
+            </ul>
+          </div>
+        </aside>
       </div>
     </div>
   );

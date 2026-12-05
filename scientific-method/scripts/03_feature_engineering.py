@@ -64,10 +64,15 @@ NAGER_HOLIDAY_API_URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/ID"
 _OBSERVANCE_EXCLUDE_KEYWORDS = (
     "1 ramadan",
     "malam tahun baru",
+    "malam natal",
+    "diwali",
     "hari kedua muharram",
+    "satu muharam",
+    "tahun baru hijriah",
     "valentine",
     "hari ibu",
 )
+_VERIFIED_SKB_YEARS = {2023, 2024, 2025, 2026}
 _RUNTIME_HOLIDAY_CACHE: dict[str, str] | None = None
 _RUNTIME_HOLIDAY_SOURCE_INFO: dict[str, str] = {}
 
@@ -129,47 +134,58 @@ def get_indonesian_holidays_auto(target_years: list[int] | None = None) -> tuple
     merged: dict[str, str] = dict(INDONESIAN_HOLIDAYS_MAP)
     source_info: dict[str, str] = {"baseline_2023_2026": "SKB 3 Menteri (Terverifikasi Offline)"}
 
-    if cache_path.exists():
+    # Hanya panggil cache/API untuk tahun di luar 2023-2026 agar kalender SKB 3 Menteri 2023-2026
+    # tidak tercemar hari non-libur (mis. Diwali, Malam Natal) atau duplikat 1 Muharam dari ICS publik.
+    extra_years = {y for y in years_set if y not in _VERIFIED_SKB_YEARS}
+
+    if extra_years and cache_path.exists():
         try:
             with open(cache_path, "r", encoding="utf-8") as f:
                 cached_data = json.load(f)
             if isinstance(cached_data.get("holidays"), dict):
-                merged = {**cached_data["holidays"], **merged}
+                for dt_s, nm in cached_data["holidays"].items():
+                    yr_int = int(str(dt_s)[:4]) if str(dt_s)[:4].isdigit() else 0
+                    if yr_int in extra_years and not any(kw in str(nm).lower() for kw in _OBSERVANCE_EXCLUDE_KEYWORDS):
+                        merged.setdefault(dt_s, nm)
         except Exception:
             pass
 
     api_holidays: dict[str, str] = {}
-    try:
-        api_holidays = _fetch_google_calendar_ics(years_set)
-        if api_holidays:
-            source_info["auto_api_primary"] = "Google Calendar Public ICS (id.indonesian#holiday)"
-    except Exception as exc_gcal:
-        source_info["auto_api_primary_warning"] = f"Google ICS offline/error: {exc_gcal}"
+    if extra_years:
         try:
-            api_holidays = _fetch_nager_api(years_set)
+            api_holidays = _fetch_google_calendar_ics(extra_years)
             if api_holidays:
-                source_info["auto_api_fallback"] = "Nager.Date Public Holidays API (ID)"
-        except Exception as exc_nager:
-            source_info["auto_api_fallback_warning"] = f"Nager API offline/error: {exc_nager}"
+                source_info["auto_api_primary"] = "Google Calendar Public ICS (id.indonesian#holiday)"
+        except Exception as exc_gcal:
+            source_info["auto_api_primary_warning"] = f"Google ICS offline/error: {exc_gcal}"
+            try:
+                api_holidays = _fetch_nager_api(extra_years)
+                if api_holidays:
+                    source_info["auto_api_fallback"] = "Nager.Date Public Holidays API (ID)"
+            except Exception as exc_nager:
+                source_info["auto_api_fallback_warning"] = f"Nager API offline/error: {exc_nager}"
 
     if api_holidays:
-        # API fills any new/future years automatically, while verified SKB 3 Menteri takes precedence for 2023-2026
-        merged = {**api_holidays, **merged}
-        try:
-            cache_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(cache_path, "w", encoding="utf-8") as f:
-                json.dump(
-                    {
-                        "updated_at": datetime.now().isoformat(),
-                        "sources": source_info,
-                        "holidays": dict(sorted(merged.items())),
-                    },
-                    f,
-                    indent=2,
-                    ensure_ascii=False,
-                )
-        except Exception:
-            pass
+        for dt_s, nm in api_holidays.items():
+            yr_int = int(str(dt_s)[:4]) if str(dt_s)[:4].isdigit() else 0
+            if yr_int in extra_years and not any(kw in str(nm).lower() for kw in _OBSERVANCE_EXCLUDE_KEYWORDS):
+                merged.setdefault(dt_s, nm)
+
+    try:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(cache_path, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "updated_at": datetime.now().isoformat(),
+                    "sources": source_info,
+                    "holidays": dict(sorted(merged.items())),
+                },
+                f,
+                indent=2,
+                ensure_ascii=False,
+            )
+    except Exception:
+        pass
 
     _RUNTIME_HOLIDAY_CACHE = dict(sorted(merged.items()))
     _RUNTIME_HOLIDAY_SOURCE_INFO = source_info
@@ -209,6 +225,7 @@ INDONESIAN_HOLIDAYS_MAP: dict[str, str] = {
     "2024-02-08": "Isra Mikraj Nabi Muhammad SAW",
     "2024-02-09": "Cuti Bersama Tahun Baru Imlek",
     "2024-02-10": "Tahun Baru Imlek 2575 Kongzili",
+    "2024-02-14": "Hari Pemungutan Suara Pemilu 2024",
     "2024-03-11": "Hari Suci Nyepi Tahun Baru Saka 1946",
     "2024-03-12": "Cuti Bersama Hari Suci Nyepi",
     "2024-03-29": "Wafat Isa Almasih",

@@ -210,10 +210,45 @@ function formatNum(val: number | null | undefined, decimals = 0): string {
   });
 }
 
+const POLI_PRIORITY_ORDER = [
+  'UNIT IGD',
+  'POLIKLINIK OBGYN',
+  'POLIKLINIK UMUM',
+  'POLIKLINIK ANAK',
+  'LABORATORIUM',
+  'POLIKLINIK BEDAH',
+  'BBL (BAYI BARU LAHIR)',
+];
+
+function sortPoliByTraffic(names: string[]): string[] {
+  return [...names].sort((a, b) => {
+    const ia = POLI_PRIORITY_ORDER.indexOf(a);
+    const ib = POLI_PRIORITY_ORDER.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
+
 function formatDateID(isoDate: string): string {
   const [y, m, d] = isoDate.split('-').map(Number);
   if (!y || !m || !d) return isoDate;
   return `${d} ${MONTH_SHORT_ID[m - 1]} ${y}`;
+}
+
+function formatCompactWeekLabel(firstIso?: string, lastIso?: string): string {
+  if (!firstIso || !lastIso) return '-';
+  const [y1, m1, d1] = firstIso.split('-').map(Number);
+  const [y2, m2, d2] = lastIso.split('-').map(Number);
+  if (!y1 || !m1 || !d1 || !y2 || !m2 || !d2) return `${firstIso} – ${lastIso}`;
+  if (y1 === y2 && m1 === m2) {
+    return `Pekan ${d1}–${d2} ${MONTH_SHORT_ID[m1 - 1]} ${y1}`;
+  }
+  if (y1 === y2) {
+    return `Pekan ${d1} ${MONTH_SHORT_ID[m1 - 1]}–${d2} ${MONTH_SHORT_ID[m2 - 1]} ${y1}`;
+  }
+  return `Pekan ${d1} ${MONTH_SHORT_ID[m1 - 1]} ${y1}–${d2} ${MONTH_SHORT_ID[m2 - 1]} ${y2}`;
 }
 
 function getDaysInMonth(year: number, month: number): number {
@@ -234,12 +269,12 @@ const CustomExecutiveTooltip: React.FC<{
   payload?: Array<{ payload: ChartDataPoint }>;
   checkedLayers: Record<LayerKey, boolean>;
   resolution: TimeframeResolution;
-}> = ({ active, payload, checkedLayers, resolution }) => {
+}> = ({ active, payload, checkedLayers }) => {
   if (!active || !payload || payload.length === 0) return null;
   const pt = payload[0]?.payload;
   if (!pt) return null;
 
-  const dec = resolution === 'daily' ? 1 : 0;
+  const dec = 0;
 
   return (
     <div className="font-sans bg-white text-[#18201c] border border-[#ace2c5] rounded-2xl shadow-lg shadow-[#0f5c43]/10 px-3.5 py-2.5 text-xs min-w-56.25 max-w-72.5">
@@ -349,6 +384,7 @@ interface KpiCardsData {
   totalPred: number;
   totalDaysCount: number;
   avgDaily: number;
+  isRareUnit: boolean;
   peakLabel: string;
   peakValue: number;
 }
@@ -364,7 +400,7 @@ const KpiStripMemo = memo<{ kpiCards: KpiCardsData; selectedPoli: string }>(
           <p className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#0f5c43] tabular-nums mt-0.5">
             {kpiCards.totalActual !== null ? `${formatNum(kpiCards.totalActual)} pasien` : 'Periode Proyeksi'}
           </p>
-          <p className="text-[11px] font-medium text-[#6b7770] truncate mt-0.5">
+          <p className="text-[11px] font-medium text-[#6b7770] leading-snug mt-0.5">
             {kpiCards.totalActual !== null
               ? `Tercatat ${formatNum(kpiCards.actualDaysCount)} hari di SIMRS`
               : 'Belum ada kunjungan tercatat (Jul–Des 2026)'}
@@ -385,8 +421,10 @@ const KpiStripMemo = memo<{ kpiCards: KpiCardsData; selectedPoli: string }>(
           <p className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#d95d28] tabular-nums mt-0.5">
             {formatNum(kpiCards.totalPred)} pasien
           </p>
-          <p className="text-[11px] font-medium text-[#3c4641] truncate mt-0.5">
-            Estimasi total dalam {formatNum(kpiCards.totalDaysCount)} hari terpilih
+          <p className="text-[11px] font-medium text-[#3c4641] leading-snug mt-0.5">
+            {kpiCards.isRareUnit
+              ? 'Unit jarang kunjungan — estimasi harian sangat kecil'
+              : `Estimasi total dalam ${formatNum(kpiCards.totalDaysCount)} hari terpilih`}
           </p>
         </div>
         <span className="hidden sm:inline-flex w-9 h-9 rounded-2xl bg-[#f47a45] text-white items-center justify-center shrink-0 shadow-xs shadow-[#f47a45]/25">
@@ -402,7 +440,7 @@ const KpiStripMemo = memo<{ kpiCards: KpiCardsData; selectedPoli: string }>(
             Rata-Rata Harian
           </p>
           <p className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#18201c] tabular-nums mt-0.5">
-            {formatNum(kpiCards.avgDaily)}{' '}
+            {formatNum(kpiCards.avgDaily, kpiCards.avgDaily > 0 && kpiCards.avgDaily < 1 ? 2 : 1)}{' '}
             <span className="text-xs font-semibold text-[#515c56]">pasien / hari</span>
           </p>
           <p className="text-[11px] font-medium text-[#6b7770] truncate mt-0.5">
@@ -424,7 +462,7 @@ const KpiStripMemo = memo<{ kpiCards: KpiCardsData; selectedPoli: string }>(
           <p className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#18201c] tabular-nums mt-0.5">
             {formatNum(kpiCards.peakValue)} pasien
           </p>
-          <p className="text-[11px] font-medium text-[#6b7770] truncate mt-0.5" title={kpiCards.peakLabel}>
+          <p className="text-[11px] font-medium text-[#6b7770] leading-snug mt-0.5" title={kpiCards.peakLabel}>
             {kpiCards.peakLabel}
           </p>
         </div>
@@ -506,7 +544,7 @@ const ChartCanvasMemo = memo<{
           height={size.height}
           data={chartSeriesData}
           accessibilityLayer={false}
-          margin={{ top: 10, right: 10, left: 0, bottom: 4 }}
+          margin={{ top: 10, right: 12, left: 6, bottom: 4 }}
           onMouseMove={(state) => {
             const idx = Number(state?.activeTooltipIndex);
             if (Number.isInteger(idx) && idx >= 0 && chartSeriesData[idx]) {
@@ -521,8 +559,8 @@ const ChartCanvasMemo = memo<{
             tick={{ ...CHART_FONT_STYLE, fontSize: 12, fill: RSIA_GREEN.axis, fontWeight: 600 }}
           />
           <YAxis
-            width={isChartFocused ? 44 : 32}
-            tick={{ ...CHART_FONT_STYLE, fontSize: 11, fill: RSIA_GREEN.axis }}
+            width={isChartFocused ? 54 : 50}
+            tick={{ ...CHART_FONT_STYLE, fontSize: 10.5, fill: RSIA_GREEN.axis }}
             tickFormatter={(v) => formatNum(v)}
           />
           <Tooltip
@@ -588,7 +626,7 @@ const ChartCanvasMemo = memo<{
           height={size.height}
           data={chartSeriesData}
           accessibilityLayer={false}
-          margin={{ top: 10, right: 10, left: 0, bottom: 4 }}
+          margin={{ top: 10, right: 12, left: 6, bottom: 4 }}
           onMouseMove={(state) => {
             const idx = Number(state?.activeTooltipIndex);
             if (Number.isInteger(idx) && idx >= 0 && chartSeriesData[idx]) {
@@ -604,8 +642,8 @@ const ChartCanvasMemo = memo<{
             minTickGap={24}
           />
           <YAxis
-            width={isChartFocused ? 44 : 32}
-            tick={{ ...CHART_FONT_STYLE, fontSize: 11, fill: RSIA_GREEN.axis }}
+            width={isChartFocused ? 54 : 50}
+            tick={{ ...CHART_FONT_STYLE, fontSize: 10.5, fill: RSIA_GREEN.axis }}
             domain={['auto', 'auto']}
             tickFormatter={(v) => formatNum(v)}
           />
@@ -635,7 +673,7 @@ const ChartCanvasMemo = memo<{
                 isChartFocused
                   ? {
                       value: 'Mulai Proyeksi',
-                      position: 'insideTopRight',
+                      position: 'insideTopLeft',
                       fill: RSIA_GREEN.marker,
                       fontSize: 10,
                       fontWeight: 700,
@@ -759,18 +797,20 @@ const ChartStagePanelMemo = memo<{
         isChartFocused ? 'flex' : 'hidden lg:flex'
       } ${slotClass} w-full h-112.5 sm:h-120 lg:h-full lg:min-h-0 lg:shrink lg:basis-0 min-w-0 tvlk-stage-panel rounded-2xl flex-col overflow-hidden`}
     >
-      {/* Header Informasi Kursor Aktif + Tombol Fokus Grafik (Fixed 1 baris di desktop agar anti-flicker saat hover) */}
+      {/* Header Informasi Kursor Aktif + Tombol Fokus Grafik (2 baris rapi saat fokus agar label & angka tidak pernah terpotong) */}
       <div
         data-testid="live-crosshair-bar"
         onClick={() => {
           if (!isChartFocused) onFocusChart();
         }}
-        className={`shrink-0 px-3.5 py-2 lg:h-10 bg-[#f6f8f7] border-b border-[#e1e6e3] flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 text-xs ${
-          !isChartFocused ? 'cursor-pointer hover:bg-[#edf8f2] transition-colors' : ''
+        className={`shrink-0 px-3.5 py-2 bg-[#f6f8f7] border-b border-[#e1e6e3] text-xs ${
+          isChartFocused
+            ? 'flex flex-col gap-1'
+            : 'flex items-center justify-between gap-2 cursor-pointer hover:bg-[#edf8f2] transition-colors'
         }`}
       >
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span className="font-bold text-[#18201c] truncate">
+        <div className="flex items-center justify-between gap-2 min-w-0 w-full">
+          <span className={`font-bold text-[#18201c] ${isChartFocused ? 'leading-snug' : 'truncate'}`}>
             {isChartFocused
               ? readoutCandidate
                 ? readoutCandidate.fullLabel
@@ -796,31 +836,45 @@ const ChartStagePanelMemo = memo<{
         </div>
 
         {isChartFocused && (
-          <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-1 tabular-nums shrink-0 whitespace-nowrap">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-[11.5px] tabular-nums">
             {checkedLayers.actual && (
-              <span className="flex items-center gap-1.5 text-[#3c4641]">
+              <span className="flex items-center gap-1 text-[#3c4641] whitespace-nowrap">
                 <span
-                  className="w-2 h-2 rounded-full"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: RSIA_GREEN.actual }}
                 />
                 Aktual:{' '}
                 <strong className="font-bold text-[#0f5c43] tabular-nums">
                   {readoutCandidate && readoutCandidate.actual !== null
-                    ? formatNum(readoutCandidate.actual, 0)
+                    ? `${formatNum(readoutCandidate.actual, 0)} pasien`
                     : '-'}
                 </strong>
               </span>
             )}
             {checkedLayers.ensemble && (
-              <span className="flex items-center gap-1.5 text-[#3c4641]">
+              <span className="flex items-center gap-1 text-[#3c4641] whitespace-nowrap">
                 <span
-                  className="w-2 h-2 rounded-full"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: RSIA_GREEN.forecast }}
                 />
                 Prediksi:{' '}
                 <strong className="font-bold text-[#d95d28] tabular-nums">
                   {readoutCandidate && readoutCandidate.ensemble !== null
-                    ? formatNum(readoutCandidate.ensemble, resolution === 'daily' ? 1 : 0)
+                    ? `${formatNum(Math.round(readoutCandidate.ensemble), 0)} pasien`
+                    : '-'}
+                </strong>
+              </span>
+            )}
+            {checkedLayers.nb_glm && (
+              <span className="flex items-center gap-1 text-[#3c4641] whitespace-nowrap">
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: RSIA_GREEN.nbGlm }}
+                />
+                NB GLM:{' '}
+                <strong className="font-bold text-[#5a5fe0] tabular-nums">
+                  {readoutCandidate && readoutCandidate.nb_glm !== null
+                    ? `${formatNum(Math.round(readoutCandidate.nb_glm), 0)} pasien`
                     : '-'}
                 </strong>
               </span>
@@ -829,7 +883,7 @@ const ChartStagePanelMemo = memo<{
               readoutCandidate?.ci80_low !== null &&
               readoutCandidate?.ci80_high !== null &&
               readoutCandidate !== null && (
-                <span className="hidden sm:inline text-[#6b7770]">
+                <span className="hidden md:inline text-[#6b7770] whitespace-nowrap">
                   Rentang Wajar:{' '}
                   <strong className="font-bold text-[#3c4641] tabular-nums">
                     {formatNum(readoutCandidate.ci80_low, 0)}–{formatNum(readoutCandidate.ci80_high, 0)}
@@ -874,15 +928,15 @@ const ChartStagePanelMemo = memo<{
         </div>
       </div>
 
-      <div className="shrink-0 px-3.5 py-1.5 bg-[#f6f8f7] border-t border-[#e1e6e3] flex items-center justify-between gap-2 text-[11px] text-[#6b7770]">
-        <span className="truncate font-medium">
+      <div className="shrink-0 px-3.5 py-1.5 bg-[#f6f8f7] border-t border-[#e1e6e3] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b7770]">
+        <span className="font-medium leading-tight">
           {isChartFocused
-            ? 'Data Aktual SIMRS: Jan 2023 – Jun 2026 • Proyeksi Model Aktif: Jan 2023 – 31 Des 2026'
+            ? 'Aktual SIMRS: Jan 2023 – Jun 2026 • Proyeksi: Jan 2023 – 31 Des 2026'
             : 'Klik header panel di atas untuk memperbesar grafik kembali'}
         </span>
         {isChartFocused && (
-          <span className="hidden sm:inline shrink-0 font-medium">
-            Geser / arahkan kursor ke grafik untuk melihat rincian
+          <span className="hidden 2xl:inline shrink-0 font-medium">
+            Arahkan kursor ke grafik untuk rincian
           </span>
         )}
       </div>
@@ -912,7 +966,7 @@ const AnalisiKunjungan: React.FC = () => {
   // State Kontrol Utama
   const [selectedPoli, setSelectedPoli] = useState<string>(() => {
     if (isKadiv) {
-      const accessible = Object.keys(validScopedCache?.summary?.by_poliklinik || {});
+      const accessible = sortPoliByTraffic(Object.keys(validScopedCache?.summary?.by_poliklinik || {}));
       return accessible[0] || '';
     }
     return 'TOTAL';
@@ -939,7 +993,7 @@ const AnalisiKunjungan: React.FC = () => {
   // UI Interactive States
   const [openPopover, setOpenPopover] = useState<'period' | 'layers' | 'guide' | null>(null);
   const [focusedPanel, setFocusedPanel] = useState<FocusedPanel>('chart');
-  const [showAllHours, setShowAllHours] = useState<boolean>(true);
+  const [showAllHours, setShowAllHours] = useState<boolean>(false);
 
   const toolbarRef = useRef<HTMLDivElement>(null);
 
@@ -973,7 +1027,7 @@ const AnalisiKunjungan: React.FC = () => {
         setPenjamin(nextPenjamin);
         setHeatmap(nextHeatmap);
 
-        const accessiblePolis = Object.keys(nextSummary?.by_poliklinik || {});
+        const accessiblePolis = sortPoliByTraffic(Object.keys(nextSummary?.by_poliklinik || {}));
         if (isKadiv) {
           setSelectedPoli((prev) =>
             prev && accessiblePolis.includes(prev) ? prev : accessiblePolis[0] || ''
@@ -1037,10 +1091,11 @@ const AnalisiKunjungan: React.FC = () => {
     };
   }, []);
 
-  const kadivPoliklinikList = useMemo(
-    () => Object.keys(summary?.by_poliklinik || {}),
+  const sortedPoliklinikList = useMemo(
+    () => sortPoliByTraffic(Object.keys(summary?.by_poliklinik || {})),
     [summary]
   );
+  const kadivPoliklinikList = sortedPoliklinikList;
 
   // Deret harian penuh (2023-01-01 s.d. 2026-12-31 = 1.461 hari) sesuai unit terpilih
   const fullUnitDailyPoints = useMemo<ForecastPoint[]>(() => {
@@ -1143,7 +1198,7 @@ const AnalisiKunjungan: React.FC = () => {
       setSelectedWeekOfMonth('ALL');
       setCustomStartDate('2023-01-01');
       setCustomEndDate('2026-12-31');
-      if (resolution === 'daily') setResolution('monthly');
+      setResolution('monthly');
     } else if (preset === 'h1_2026' || preset === 'h2_2026') {
       setSelectedYear('2026');
       setSelectedMonth('ALL');
@@ -1169,7 +1224,7 @@ const AnalisiKunjungan: React.FC = () => {
       setSelectedWeekOfMonth('ALL');
       setCustomStartDate('2023-01-01');
       setCustomEndDate('2026-12-31');
-      if (resolution === 'daily') setResolution('monthly');
+      setResolution('monthly');
     } else {
       if (selectedMonth === 'ALL') {
         setCustomStartDate(`${val}-01-01`);
@@ -1266,7 +1321,7 @@ const AnalisiKunjungan: React.FC = () => {
           const hasFuture = items.some((i) => i.is_future);
           return {
             label: yr,
-            fullLabel: yr === '2026' ? 'Tahun 2026 (Aktual Jan–Jun & Proyeksi Jul–Des)' : `Tahun ${yr}`,
+            fullLabel: yr === '2026' ? 'Tahun 2026 (Aktual + Proyeksi)' : `Tahun ${yr}`,
             periodTag: hasFuture ? 'AKTUAL + PROYEKSI' : 'DATA HISTORIS',
             is_future: hasFuture,
             is_yearly: true,
@@ -1357,7 +1412,7 @@ const AnalisiKunjungan: React.FC = () => {
             label: grp.label,
             fullLabel:
               firstDate && lastDate
-                ? `${grp.fullLabel} (${formatDateID(firstDate)} – ${formatDateID(lastDate)})`
+                ? formatCompactWeekLabel(firstDate, lastDate)
                 : grp.fullLabel,
             periodTag: hasFuture ? 'PROYEKSI' : 'AKTUAL RS',
             is_future: hasFuture,
@@ -1424,14 +1479,16 @@ const AnalisiKunjungan: React.FC = () => {
     const actPts = pts.filter((p) => p.actual !== null);
     const totalActual =
       actPts.length > 0 ? actPts.reduce((acc, p) => acc + (p.actual || 0), 0) : null;
-    const totalPred = Math.round(pts.reduce((acc, p) => acc + (p.pred_best ?? p.pred_ensemble ?? 0), 0));
+    const totalPredRaw = pts.reduce((acc, p) => acc + (p.pred_best ?? p.pred_ensemble ?? 0), 0);
+    const totalPred = Math.round(totalPredRaw);
 
     const avgDaily =
       actPts.length > 0
-        ? Math.round((totalActual || 0) / actPts.length)
+        ? (totalActual || 0) / actPts.length
         : pts.length > 0
-        ? Math.round(totalPred / pts.length)
+        ? totalPredRaw / pts.length
         : 0;
+    const isRareUnit = selectedPoli !== 'TOTAL' && avgDaily > 0 && avgDaily < 1;
 
     let peakLabel = '-';
     let peakValue = 0;
@@ -1449,10 +1506,11 @@ const AnalisiKunjungan: React.FC = () => {
       totalPred,
       totalDaysCount: pts.length,
       avgDaily,
+      isRareUnit,
       peakLabel,
       peakValue,
     };
-  }, [filteredDailyPoints, chartSeriesData]);
+  }, [filteredDailyPoints, chartSeriesData, selectedPoli]);
 
   // Peringatan halus jika memilih mode Harian di rentang > 120 hari
   const isDenseDailyRange = resolution === 'daily' && filteredDailyPoints.length > 120;
@@ -1611,44 +1669,41 @@ const AnalisiKunjungan: React.FC = () => {
     );
   }
 
-  const renderUnitsBlock = (isExpanded = false) => (
-    <div
-      className={
-        isExpanded
-          ? 'grid grid-cols-1 xl:grid-cols-2 gap-3'
-          : 'space-y-3'
-      }
-    >
-      <div className="tvlk-card rounded-2xl p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-[#18201c]">Kunjungan per Poliklinik</p>
-            {isExpanded && (
-              <p className="text-[11px] text-[#6b7770]">
-                Klik salah satu poliklinik untuk memfilter grafik & pola jam sibuk
-              </p>
+  const renderUnitsBlock = (isExpanded = false) => {
+    const visibleLoads = (poliLoad?.poliklinik_loads || []).filter(
+      (u) => !isKadiv || kadivPoliklinikList.includes(u.poliklinik)
+    );
+    return (
+      <div className="space-y-3">
+        <div className="tvlk-card rounded-2xl p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#18201c]">Kunjungan per Poliklinik</p>
+              {isExpanded && (
+                <p className="text-[11px] text-[#6b7770]">
+                  Klik salah satu poliklinik untuk memfilter grafik &amp; pola jam sibuk
+                </p>
+              )}
+            </div>
+            {!isKadiv && selectedPoli !== 'TOTAL' ? (
+              <button
+                type="button"
+                onClick={() => setSelectedPoli('TOTAL')}
+                className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0f5c43] text-white hover:bg-[#0b4a36] shrink-0 transition"
+              >
+                Semua Unit ✕
+              </button>
+            ) : (
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#edf8f2] text-[#1e8455] shrink-0">
+                Pilih unit
+              </span>
             )}
           </div>
-          {!isKadiv && selectedPoli !== 'TOTAL' ? (
-            <button
-              type="button"
-              onClick={() => setSelectedPoli('TOTAL')}
-              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0f5c43] text-white hover:bg-[#0b4a36] shrink-0 transition"
-            >
-              Semua Unit ✕
-            </button>
-          ) : (
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#edf8f2] text-[#1e8455] shrink-0">
-              Pilih unit
-            </span>
-          )}
-        </div>
 
-        <div className={isExpanded ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'space-y-1.5'}>
-          {(poliLoad?.poliklinik_loads || [])
-            .filter((u) => !isKadiv || kadivPoliklinikList.includes(u.poliklinik))
-            .map((u) => {
+          <div className={isExpanded ? 'grid grid-cols-1 md:grid-cols-2 gap-2.5' : 'space-y-1.5'}>
+            {visibleLoads.map((u) => {
               const isActive = selectedPoli === u.poliklinik;
+              const meanDec = u.daily_mean > 0 && u.daily_mean < 1 ? 2 : 1;
               return (
                 <button
                   key={u.poliklinik}
@@ -1660,8 +1715,12 @@ const AnalisiKunjungan: React.FC = () => {
                       : 'bg-[#f6f8f7] border-[#e1e6e3] hover:bg-[#edf8f2]/70 hover:border-[#ace2c5]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className={`font-bold truncate ${isActive ? 'text-[#0f5c43]' : 'text-[#18201c]'}`}>
+                  <div className="flex items-start justify-between gap-2 text-xs">
+                    <span
+                      className={`font-bold leading-snug break-words ${
+                        isActive ? 'text-[#0f5c43]' : 'text-[#18201c]'
+                      }`}
+                    >
                       {u.poliklinik}
                     </span>
                     <span className="font-extrabold text-[#18201c] tabular-nums shrink-0">
@@ -1677,58 +1736,59 @@ const AnalisiKunjungan: React.FC = () => {
                       }}
                     />
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#6b7770]">
-                    <span>Puncak {u.daily_max} / hari</span>
-                    <span className="font-semibold tabular-nums">{u.share_pct}% porsi</span>
+                  <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#6b7770] whitespace-nowrap">
+                    <span>Puncak {formatNum(u.daily_max)} / hari</span>
+                    <span className="font-semibold tabular-nums">{formatNum(u.share_pct, 2)}% porsi</span>
                   </div>
                   {isExpanded && (
                     <div className="mt-1 text-[10px] text-[#1e8455] font-semibold">
-                      Rata-rata {formatNum(u.daily_mean, 1)} pasien / hari
+                      Rata-rata {formatNum(u.daily_mean, meanDec)} pasien / hari
                     </div>
                   )}
                 </button>
               );
             })}
+          </div>
         </div>
-      </div>
 
-      <div className="tvlk-card rounded-2xl p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold text-[#18201c]">Proporsi Penjamin Pasien</p>
-          <span className="text-[11px] text-[#6b7770] truncate">
-            {selectedPoli === 'TOTAL' ? 'Semua Unit RSIA' : selectedPoli}
-          </span>
-        </div>
-        <div className="space-y-2.5">
-          {currentPenjaminList.map((pj, idx) => (
-            <div key={pj.penjamin} className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#3c4641] truncate">{pj.penjamin}</span>
-                <span className="font-bold text-[#18201c] tabular-nums">
-                  {formatNum(pj.count)} ({pj.share_pct}%)
-                </span>
+        <div className="tvlk-card rounded-2xl p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-[#18201c]">Proporsi Penjamin Pasien</p>
+            <span className="text-[11px] text-[#6b7770] font-semibold">
+              {selectedPoli === 'TOTAL' ? 'Semua Unit RSIA' : selectedPoli}
+            </span>
+          </div>
+          <div className={isExpanded ? 'grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-2.5' : 'space-y-2.5'}>
+            {currentPenjaminList.map((pj, idx) => (
+              <div key={pj.penjamin} className="space-y-1">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[#3c4641] truncate">{pj.penjamin}</span>
+                  <span className="font-bold text-[#18201c] tabular-nums shrink-0">
+                    {formatNum(pj.count)} ({formatNum(pj.share_pct, 2)}%)
+                  </span>
+                </div>
+                <div className="w-full bg-[#edf8f2] rounded-full h-2 overflow-hidden">
+                  <div
+                    className="h-2 rounded-full"
+                    style={{
+                      width: `${Math.min(100, pj.share_pct)}%`,
+                      backgroundColor: RSIA_GREEN.penjaminScale[idx % RSIA_GREEN.penjaminScale.length],
+                    }}
+                  />
+                </div>
               </div>
-              <div className="w-full bg-[#edf8f2] rounded-full h-2 overflow-hidden">
-                <div
-                  className="h-2 rounded-full"
-                  style={{
-                    width: `${Math.min(100, pj.share_pct)}%`,
-                    backgroundColor: RSIA_GREEN.penjaminScale[idx % RSIA_GREEN.penjaminScale.length],
-                  }}
-                />
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderHeatmapBlock = (isExpanded = false) => {
     if (!isExpanded) {
       return (
-        <div className="space-y-3">
-          <div className="bg-[#edf8f2] border border-[#ace2c5] rounded-2xl p-3 space-y-1">
+        <div className="space-y-2">
+          <div className="bg-[#edf8f2] border border-[#ace2c5] rounded-2xl p-2.5 space-y-0.5">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#1e8455]">
               Jam Paling Padat (24 Jam)
             </p>
@@ -1740,10 +1800,10 @@ const AnalisiKunjungan: React.FC = () => {
             </p>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <p className="text-[11px] font-bold text-[#18201c]">5 Jam Tersibuk (Akumulasi 24 Jam)</p>
             {peakHourStats.topHours.map((item, idx) => (
-              <div key={item.hour} className="space-y-1">
+              <div key={item.hour} className="space-y-0.5">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="font-bold text-[#3c4641] tabular-nums">
                     {String(item.hour).padStart(2, '0')}:00
@@ -1768,87 +1828,137 @@ const AnalisiKunjungan: React.FC = () => {
           <button
             type="button"
             onClick={() => handleFocusPanel('heatmap')}
-            className="w-full py-2 px-3 rounded-xl tvlk-btn-primary text-xs font-bold transition shadow-xs"
+            className="w-full py-1.5 px-3 rounded-xl tvlk-btn-primary text-xs font-bold transition shadow-xs"
           >
-            Buka Matriks 24 Jam →
+            Buka Matriks 24 Jam
           </button>
         </div>
       );
     }
 
     return (
-      <div className="tvlk-card rounded-2xl p-3.5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-[#18201c]">Pola Jam Sibuk Kunjungan (24 Jam)</p>
-            <p className="text-[11px] text-[#6b7770] truncate">
-              {selectedPoli === 'TOTAL' ? 'Semua Unit RSIA' : selectedPoli} • Puncak:{' '}
-              <strong className="text-[#0f5c43]">
-                {peakHourStats.busiestSlot.day} {String(peakHourStats.busiestSlot.hour).padStart(2, '0')}:00
-              </strong>{' '}
-              ({formatNum(peakHourStats.busiestSlot.count)})
+      <div className="space-y-2.5">
+        {/* Ringkasan Jam Paling Padat & 5 Jam Tersibuk tetap tampil rapi di atas matriks */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <div className="md:col-span-4 bg-[#edf8f2] border border-[#ace2c5] rounded-2xl px-3.5 py-2.5 flex flex-col justify-center">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#1e8455]">
+              Jam Paling Padat (24 Jam)
+            </p>
+            <p className="text-sm font-extrabold text-[#0f5c43] mt-0.5">
+              {peakHourStats.busiestSlot.day}, Pukul {String(peakHourStats.busiestSlot.hour).padStart(2, '0')}:00
+            </p>
+            <p className="text-[11px] font-semibold text-[#3c4641] tabular-nums">
+              {formatNum(peakHourStats.busiestSlot.count)} total kunjungan
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowAllHours((prev) => !prev)}
-            className="px-2.5 py-1 text-[11px] font-bold rounded-lg tvlk-btn-soft shrink-0 transition"
-          >
-            {showAllHours ? 'Fokus Jam 07–21' : 'Tampilkan 24 Jam Penuh'}
-          </button>
-        </div>
-
-        <div className="overflow-x-auto touch-pan-x tvlk-scroll pb-1">
-          <table className="w-full border-collapse text-center min-w-160">
-            <thead>
-              <tr>
-                <th className="p-1 text-[10px] font-bold text-[#6b7770] text-left sticky left-0 bg-white z-10">
-                  Hari / Jam
-                </th>
-                {displayedHours.map((h) => (
-                  <th key={h} className="p-1 text-[10px] font-bold text-[#6b7770] tabular-nums">
-                    {String(h).padStart(2, '0')}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#eef1ef]">
-              {currentHeatmapData.map((row) => (
-                <tr key={row.day_name}>
-                  <td className="p-1 pr-2 text-[11px] font-bold text-[#18201c] text-left bg-white sticky left-0 z-10 whitespace-nowrap">
-                    {row.day_name}
-                  </td>
-                  {displayedHours.map((h) => {
-                    const val = row.hours[String(h)] || 0;
-                    return (
-                      <td
-                        key={h}
-                        title={`${row.day_name} Pukul ${String(h).padStart(2, '0')}:00 — ${formatNum(val)} kunjungan`}
-                        className={`p-1 text-[10px] border border-white rounded-xs tabular-nums transition-colors hover:ring-1 hover:ring-[#0f5c43]/40 cursor-default ${getHeatmapCellClass(
-                          val,
-                          heatmapMaxVal
-                        )}`}
-                      >
-                        {val > 0 ? val : '·'}
-                      </td>
-                    );
-                  })}
-                </tr>
+          <div className="md:col-span-8 tvlk-card rounded-2xl px-3.5 py-2.5 space-y-1.5">
+            <p className="text-[11px] font-bold text-[#18201c]">5 Jam Tersibuk (Akumulasi 24 Jam)</p>
+            <div className="grid grid-cols-5 gap-2">
+              {peakHourStats.topHours.map((item, idx) => (
+                <div key={item.hour} className="rounded-xl bg-[#f6f8f7] border border-[#e1e6e3] px-2 py-1.5 text-center">
+                  <p className="text-[10px] font-bold text-[#1e8455] tabular-nums">
+                    #{idx + 1} • {String(item.hour).padStart(2, '0')}:00
+                  </p>
+                  <p className="text-xs font-extrabold text-[#18201c] tabular-nums mt-0.5">
+                    {formatNum(item.total)}
+                  </p>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b7770] pt-1.5 border-t border-[#e8efe9]">
-          <span>Warna hijau semakin pekat menandakan jam kedatangan pasien paling padat (00:00–23:00).</span>
-          <div className="flex items-center gap-1 text-[10px] font-medium">
-            <span>Sepi</span>
-            <span className="w-3 h-3 rounded-xs bg-[#f6f8f7] border border-[#dce7e0]" />
-            <span className="w-3 h-3 rounded-xs bg-[#edf8f2]" />
-            <span className="w-3 h-3 rounded-xs bg-[#ace2c5]" />
-            <span className="w-3 h-3 rounded-xs bg-[#2fa56e]" />
-            <span className="w-3 h-3 rounded-xs bg-[#0f5c43]" />
-            <span>Padat</span>
+        <div className="tvlk-card rounded-2xl p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-[#18201c]">Pola Jam Sibuk Kunjungan (24 Jam)</p>
+              <p className="text-[11px] text-[#6b7770]">
+                {selectedPoli === 'TOTAL' ? 'Semua Unit RSIA' : selectedPoli} • Mode aktif:{' '}
+                <strong className="text-[#0f5c43]">
+                  {showAllHours ? '24 Jam Penuh (00:00–23:00)' : 'Fokus Jam 07:00–21:00'}
+                </strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              data-testid="btn-toggle-24h"
+              onClick={() => setShowAllHours((prev) => !prev)}
+              className="px-3 py-1.5 text-[11px] font-bold rounded-lg tvlk-btn-soft shrink-0 transition"
+            >
+              {showAllHours ? 'Fokus Jam 07–21' : 'Tampilkan 24 Jam Penuh'}
+            </button>
+          </div>
+
+          <div className="w-full overflow-x-auto tvlk-scroll">
+            <table className="w-full table-fixed border-collapse text-center">
+              <thead>
+                <tr>
+                  <th
+                    className={`${
+                      showAllHours ? 'w-12 text-[9.5px]' : 'w-16 text-[10.5px]'
+                    } py-1 px-1 font-bold text-[#6b7770] text-left bg-white`}
+                  >
+                    Hari
+                  </th>
+                  {displayedHours.map((h) => (
+                    <th
+                      key={h}
+                      className={`py-1 px-0 font-bold text-[#6b7770] tabular-nums ${
+                        showAllHours ? 'text-[9.5px]' : 'text-[10.5px]'
+                      }`}
+                    >
+                      {String(h).padStart(2, '0')}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#eef1ef]">
+                {currentHeatmapData.map((row) => (
+                  <tr key={row.day_name}>
+                    <td
+                      className={`${
+                        showAllHours ? 'text-[10px]' : 'text-[11px]'
+                      } py-1 px-1 font-bold text-[#18201c] text-left bg-white whitespace-nowrap`}
+                    >
+                      {row.day_name}
+                    </td>
+                    {displayedHours.map((h) => {
+                      const val = row.hours[String(h)] || 0;
+                      return (
+                        <td
+                          key={h}
+                          title={`${row.day_name} Pukul ${String(h).padStart(2, '0')}:00 — ${formatNum(val)} kunjungan`}
+                          className={`${
+                            showAllHours ? 'py-1 px-0 text-[9px] tracking-tighter' : 'py-1.5 px-0.5 text-[10.5px]'
+                          } border border-white rounded-xs tabular-nums transition-colors hover:ring-1 hover:ring-[#0f5c43]/40 cursor-default ${getHeatmapCellClass(
+                            val,
+                            heatmapMaxVal
+                          )}`}
+                        >
+                          {val > 0 ? val : '·'}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b7770] pt-1.5 border-t border-[#e8efe9]">
+            <span>
+              Warna hijau semakin pekat menandakan jam kedatangan pasien paling padat (
+              {showAllHours ? '00:00–23:00' : '07:00–21:00'}).
+            </span>
+            <div className="flex items-center gap-1 text-[10px] font-medium">
+              <span>Sepi</span>
+              <span className="w-3 h-3 rounded-xs bg-[#f6f8f7] border border-[#dce7e0]" />
+              <span className="w-3 h-3 rounded-xs bg-[#edf8f2]" />
+              <span className="w-3 h-3 rounded-xs bg-[#ace2c5]" />
+              <span className="w-3 h-3 rounded-xs bg-[#2fa56e]" />
+              <span className="w-3 h-3 rounded-xs bg-[#0f5c43]" />
+              <span>Padat</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1858,19 +1968,19 @@ const AnalisiKunjungan: React.FC = () => {
   const desktopSlotClasses: Record<'chart' | 'units' | 'heatmap', string> =
     focusedPanel === 'units'
       ? {
-          units: 'lg:order-1 lg:flex-[6]',
-          chart: 'lg:order-2 lg:flex-[2.2]',
-          heatmap: 'lg:order-3 lg:flex-[1.8]',
+          units: 'lg:order-1 lg:flex-[6.4]',
+          chart: 'lg:order-2 lg:flex-[2.0]',
+          heatmap: 'lg:order-3 lg:flex-[1.6]',
         }
       : focusedPanel === 'heatmap'
       ? {
-          chart: 'lg:order-1 lg:flex-[2]',
-          units: 'lg:order-2 lg:flex-[2]',
-          heatmap: 'lg:order-3 lg:flex-[6]',
+          chart: 'lg:order-1 lg:flex-[1.3]',
+          units: 'lg:order-2 lg:flex-[1.2]',
+          heatmap: 'lg:order-3 lg:flex-[7.5]',
         }
       : {
-          chart: 'lg:order-1 lg:flex-[6]',
-          units: 'lg:order-2 lg:flex-[2.2]',
+          chart: 'lg:order-1 lg:flex-[5.8]',
+          units: 'lg:order-2 lg:flex-[2.4]',
           heatmap: 'lg:order-3 lg:flex-[1.8]',
         };
 
@@ -1892,8 +2002,20 @@ const AnalisiKunjungan: React.FC = () => {
         />
       )}
 
+      {/* JUDUL HALAMAN ANALISIS KUNJUNGAN */}
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-1">
+        <h1 className="text-base sm:text-lg font-extrabold text-[#18201c] tracking-tight">
+          Analisis Kunjungan &amp; Proyeksi Pasien Rawat Jalan
+        </h1>
+        <span className="text-[11px] font-semibold text-[#515c56]">
+          {isKadiv
+            ? `Cakupan Divisi: 6 Poliklinik Medis (${userDivisiNama || 'Pelayanan Medis'})`
+            : 'Cakupan Eksekutif: Seluruh Unit RSIA (Total & 7 Poliklinik)'}
+        </span>
+      </div>
+
       {/* BARIS 1: HEADER KONTROL & FILTER WAKTU FLEKSIBEL */}
-      <div className="shrink-0 bg-white border border-[#dce7e0] rounded-2xl px-3.5 py-2.5 shadow-xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+      <div className="shrink-0 bg-white border border-[#dce7e0] rounded-2xl px-3.5 py-2 shadow-xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
         {/* Kiri: Pemilih Unit & Label Periode Aktif */}
         <div className="flex flex-wrap items-center gap-2 min-w-0 w-full xl:w-auto">
           <div className="flex items-center gap-2 min-w-37.5 flex-1 sm:flex-none">
@@ -1908,7 +2030,7 @@ const AnalisiKunjungan: React.FC = () => {
               className="w-full sm:w-auto text-xs font-bold text-[#18201c] bg-[#f6f8f7] border border-[#dce7e0] rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#1e8455] focus:border-[#1e8455] max-w-full sm:max-w-62.5 truncate transition"
             >
               {!isKadiv && <option value="TOTAL">Semua Unit RSIA (Total)</option>}
-              {Object.keys(summary?.by_poliklinik || {}).map((p) => (
+              {sortedPoliklinikList.map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
@@ -1952,7 +2074,7 @@ const AnalisiKunjungan: React.FC = () => {
             {openPopover === 'period' && (
               <div
                 data-testid="popover-period"
-                className="fixed inset-x-3 top-20 z-90 w-auto max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto sm:absolute sm:inset-auto sm:left-0 sm:top-full sm:mt-2 sm:w-96 bg-white border border-[#ace2c5] rounded-2xl shadow-2xl shadow-[#0f5c43]/15 p-4 space-y-3.5"
+                className="fixed inset-x-3 top-20 z-90 w-auto max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto sm:absolute sm:inset-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[27rem] bg-white border border-[#ace2c5] rounded-2xl shadow-2xl shadow-[#0f5c43]/15 p-4 space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-extrabold text-[#18201c]">Atur Periode & Rentang Tanggal</p>
@@ -2002,7 +2124,7 @@ const AnalisiKunjungan: React.FC = () => {
                   <p className="text-[11px] font-bold text-[#6b7770]">
                     Pilih Spesifik (Tahun, Bulan, atau Minggu ke-Berapa)
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-[1.25fr_1fr] gap-2">
                     <div>
                       <label htmlFor="filter-year" className="block text-[11px] font-semibold text-[#3c4641] mb-1">
                         Tahun
@@ -2012,7 +2134,7 @@ const AnalisiKunjungan: React.FC = () => {
                         data-testid="select-filter-year"
                         value={quickPreset === 'custom' ? 'ALL' : selectedYear}
                         onChange={(e) => handleYearChange(e.target.value)}
-                        className="w-full text-xs font-bold text-[#18201c] bg-[#f6f8f7] border border-[#dce7e0] rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#1e8455]"
+                        className="w-full text-xs font-bold text-[#18201c] bg-[#f6f8f7] border border-[#dce7e0] rounded-lg px-2 py-1.5 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#1e8455]"
                       >
                         <option value="ALL">Semua Tahun (2023–2026)</option>
                         <option value="2026">2026</option>

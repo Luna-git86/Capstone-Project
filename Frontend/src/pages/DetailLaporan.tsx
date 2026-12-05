@@ -520,10 +520,10 @@ export default function DetailLaporan() {
       : 'Misal: Memerlukan persetujuan pengadaan sparepart baru atau koordinasi lintas unit...';
 
   return (
-    <div className="p-4 md:p-8 w-full min-h-screen bg-slate-50 flex justify-center">
-      <div className="max-w-4xl w-full flex flex-col gap-6">
+    <div className="rsia-page">
+      <div className="w-full flex flex-col gap-5">
         {/* HEADER */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-white p-6 rounded-2xl border border-slate-200 shadow-sm gap-4">
+        <div className="rsia-page-header">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="bg-sky-100 text-sky-700 px-2.5 py-1 rounded-md text-xs font-bold tracking-wider">

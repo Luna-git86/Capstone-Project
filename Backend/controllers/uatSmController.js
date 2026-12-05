@@ -259,8 +259,8 @@ function runPythonStageProcess(smDir, stageKey) {
 }
 
 const INTEGRITY_LABELS_ID = {
-  test_01_salt_fails_when_env_missing: '1. Kunci Pengaman Wajib Aktif',
-  test_02_no_hardcoded_salt_in_code: '2. Tanpa Kunci Rahasia Tertanam di Kode',
+  test_01_salt_fails_when_env_missing: '1. Kunci Pengaman Privasi Wajib Aktif',
+  test_02_no_hardcoded_salt_in_code: '2. Kunci Rahasia Aman (Tidak Terbuka di Program)',
   test_03_interim_anonymity: '3. Nama Pasien & Dokter Terhapus Penuh',
   test_04_processed_datasets_free_of_pii: '4. Data Olahan Nol Identitas Pribadi',
   test_05_anti_leakage_lags_and_rolling: '5. Riwayat Minimal H-7 (Anti-Bocor)',
@@ -268,6 +268,26 @@ const INTEGRITY_LABELS_ID = {
   test_07_outputs_and_tables_schema: '7. Kelengkapan Tabel & Hasil Evaluasi',
   test_08_comparative_architecture_clean: '8. Konsistensi 3 Model (NB GLM, HistGB, Naive)',
 };
+
+const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+function fmtId(val, decimals = 0) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return '-';
+  return num.toLocaleString('id-ID', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
+function formatIsoDateShortId(isoStr) {
+  const m = String(isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(isoStr || '-');
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  return `${d} ${MONTH_SHORT_ID[mo - 1] || m[2]} ${y}`;
+}
 
 function extractIntegritySummary(lines = []) {
   const parsedTests = [];
@@ -424,7 +444,7 @@ for _, r in df.iterrows():
         'date': str(r['date'])[:10],
         'dayName': day_id.get(str(r['day_name']), str(r['day_name'])),
         'visitCount': int(r['visit_count']),
-        'dayOfWeek': int(r['day_of_week']),
+        'dayOfWeek': int(r['day_of_week']) + 1,
         'isWeekend': int(r['is_weekend']),
         'isHoliday': int(r['is_holiday']),
         'isRamadan': int(r['is_ramadan']),
@@ -578,74 +598,74 @@ async function buildTab2Payload(smDir) {
         {
           stepNo: 1,
           stepKey: '01_load_combine',
-          title: 'Muat & Gabungkan 4 File Mentah',
-          affectedColumns: 'Seluruh 9 kolom + source_file',
+          title: 'Muat & Gabungkan 4 Berkas Mentah',
+          affectedColumns: 'Seluruh 9 kolom asli & penanda berkas asal',
           rowsAfter: stepLoad.rows_after || totalRecords,
-          resultNote: 'Menggabungkan data mentah 2023–Jun 2026 siap dibersihkan',
+          resultNote: `Menggabungkan ${fmtId(stepLoad.rows_after || totalRecords)} baris kunjungan 2023–Jun 2026 siap dibersihkan`,
         },
         {
           stepNo: 2,
           stepKey: '02_standardize_columns',
-          title: 'Standarisasi Nama Kolom (snake_case)',
-          affectedColumns: 'No. Rawat → no_rawat, Tgl Reg → tgl_reg, dst.',
+          title: 'Penyeragaman Nama Kolom Data',
+          affectedColumns: 'Seluruh judul kolom asli Excel diseragamkan',
           rowsAfter: stepCols.rows_after || totalRecords,
-          resultNote: `${(stepCols.columns_after || []).length || 10} nama kolom diseragamkan, ${(stepCols.extra_dropped || []).length} kolom ekstra dibuang`,
+          resultNote: `${fmtId((stepCols.columns_after || []).length || 10)} nama kolom diseragamkan, ${fmtId((stepCols.extra_dropped || []).length)} kolom tambahan dibuang`,
         },
         {
           stepNo: 3,
           stepKey: '03_parse_dates_times',
-          title: 'Parsing & Validasi Tanggal serta Jam',
-          affectedColumns: 'tgl_reg, jam → date, hour (0–23)',
+          title: 'Pemeriksaan & Format Tanggal serta Jam',
+          affectedColumns: 'Tanggal registrasi & jam kedatangan (00–23)',
           rowsAfter: stepParse.rows_after || totalRecords,
-          resultNote: `${stepParse.nat_dates ?? 0} tanggal rusak (NaT), ${stepParse.nat_times ?? 0} jam rusak`,
+          resultNote: `${fmtId(stepParse.nat_dates ?? 0)} tanggal rusak/kosong, ${fmtId(stepParse.nat_times ?? 0)} jam rusak/kosong`,
         },
         {
           stepNo: 4,
           stepKey: '04_normalize_categoricals',
-          title: 'Bersihkan Spasi, Kapital, Label IGD & "-"',
-          affectedColumns: 'poliklinik, dokter, penjamin, jns_kunjungan',
+          title: 'Perapian Spasi, Huruf Kapital, Label IGD & Tanda "-"',
+          affectedColumns: 'Poliklinik, Dokter, Penjamin, dan Jenis Kunjungan',
           rowsAfter: stepNorm.rows_after || totalRecords,
-          resultNote: `Gabung IGD → UNIT IGD (${stepNorm.igd_merged || 0} baris), ubah "-" → TIDAK TERCATAT (${stepNorm.penjamin_dash_replaced || 0} baris), hasil ${stepNorm.unique_poliklinik || 7} unit`,
+          resultNote: `Gabung IGD menjadi UNIT IGD (${fmtId(stepNorm.igd_merged || 0)} baris), ubah "-" menjadi TIDAK TERCATAT (${fmtId(stepNorm.penjamin_dash_replaced || 0)} baris), hasil ${fmtId(stepNorm.unique_poliklinik || 7)} unit`,
         },
         {
           stepNo: 5,
           stepKey: '05_handle_duplicates',
-          title: 'Cek & Tangani Data Ganda',
-          affectedColumns: 'no_rawat',
+          title: 'Pemeriksaan & Penanganan Data Ganda',
+          affectedColumns: 'Nomor Rawat kunjungan',
           rowsAfter: stepDup.rows_after || totalRecords,
-          resultNote: `${stepDup.duplicates_found ?? 0} baris ganda ditemukan`,
+          resultNote: `${fmtId(stepDup.duplicates_found ?? 0)} baris ganda ditemukan`,
         },
         {
           stepNo: 6,
           stepKey: '06_privacy',
-          title: 'Hapus Kolom Pasien, Hash+Salt No. RM & Anonimkan Dokter',
-          affectedColumns: 'pasien (hapus), no_rm (SHA-256 + SM_HASH_SALT), dokter (DOKTER_XX)',
+          title: 'Hapus Nama Pasien, Acak No. RM & Samarkan Dokter',
+          affectedColumns: 'Nama Pasien (dihapus), No. RM (sandi acak satu arah + kunci rahasia), Dokter (DOKTER_01 s.d. DOKTER_29)',
           rowsAfter: stepPriv.rows_after || totalRecords,
-          resultNote: `${stepPriv.unique_patients_hashed || 0} No. RM unik ter-hash; no_rm & dokter_code dilepas dari data pemodelan`,
+          resultNote: `${fmtId(stepPriv.unique_patients_hashed || 0)} No. RM unik tersamarkan; kode RM & kode dokter dilepas sebelum pemodelan`,
         },
         {
           stepNo: 7,
           stepKey: '07_aggregate_daily',
-          title: 'Agregasi Menjadi Rekap Kunjungan Harian',
-          affectedColumns: 'date, poliklinik → visit_count, new_patient_count',
+          title: 'Rekapitulasi Menjadi Jumlah Kunjungan Harian',
+          affectedColumns: 'Tanggal & Poliklinik menjadi Total Pasien dan Pasien Baru harian',
           rowsAfter: stepAgg.total_days || 1277,
-          resultNote: `Membentuk ${stepAgg.total_days || 1277} hari total & ${stepAgg.daily_by_poli_rows || 8939} baris per 7 poliklinik`,
+          resultNote: `Membentuk ${fmtId(stepAgg.total_days || 1277)} hari total & ${fmtId(stepAgg.daily_by_poli_rows || 8939)} baris rekap pada 7 poliklinik`,
         },
         {
           stepNo: 8,
           stepKey: '08_outlier_detection',
-          title: 'Tandai Hari Lonjakan Ekstrem (Metode IQR)',
-          affectedColumns: 'is_outlier (berdasarkan batas IQR latih)',
+          title: 'Penandaan Hari Lonjakan Sangat Ramai (Metode IQR)',
+          affectedColumns: 'Penanda hari lonjakan (berdasarkan batas wajar data latih)',
           rowsAfter: stepAgg.total_days || 1277,
-          resultNote: `${stepOut.n_outliers || 0} hari lonjakan ditandai (tidak dihapus & tidak masuk fitur prediksi)`,
+          resultNote: `${fmtId(stepOut.n_outliers || 0)} hari lonjakan ditandai tanpa dihapus & tidak dipakai sebagai masukan prediksi`,
         },
         {
           stepNo: 9,
           stepKey: '09_save_outputs',
-          title: 'Simpan 3 Dataset Bersih (Parquet) & Log Skema',
-          affectedColumns: 'visits_anonymized, daily_total, daily_by_poli',
+          title: 'Simpan 3 Berkas Data Bersih & Catatan Proses',
+          affectedColumns: 'Data Kunjungan Tersamarkan, Rekap Harian Total RS, dan Rekap Harian per Poliklinik',
           rowsAfter: stepSave.daily_total_rows || 1277,
-          resultNote: `Tersimpan ${stepSave.interim_rows || totalRecords} baris antara & ${stepSave.daily_total_rows || 1277} hari bersih`,
+          resultNote: `Tersimpan ${fmtId(stepSave.interim_rows || totalRecords)} baris kunjungan tersamarkan & ${fmtId(stepSave.daily_total_rows || 1277)} hari rekap bersih`,
         },
       ],
       sampleAnonymizedRows,
@@ -660,45 +680,45 @@ async function buildTab2Payload(smDir) {
         {
           field: 'Nomor Rekam Medis (No. RM)',
           beforeExample: 'Nomor identitas rekam medis pasien RSIA',
-          afterExample: `Disamarkan (SHA-256 + SM_HASH_SALT) untuk ${stepPriv.unique_patients_hashed || 0} pasien unik`,
+          afterExample: `Disamarkan satu arah (SHA-256 + kunci rahasia server) untuk ${fmtId(stepPriv.unique_patients_hashed || 0)} pasien unik`,
           status: stepPriv.no_rm_hashed_with_env_salt ? 'Aman (Tersamarkan)' : 'Perlu Cek',
         },
         {
           field: 'Nama Dokter',
-          beforeExample: `Nama dokter praktik (${stepNorm.unique_dokter || 29} dokter tercatat)`,
+          beforeExample: `Nama dokter praktik (${fmtId(stepNorm.unique_dokter || 29)} dokter tercatat)`,
           afterExample: 'Diganti kode anonim DOKTER_01 s.d. DOKTER_29 lalu dilepas',
           status: stepPriv.dokter_dropped_from_final ? 'Aman (Anonim)' : 'Perlu Cek',
         },
         {
           field: 'Penamaan IGD & Penjamin Kosong',
-          beforeExample: `Label lama "IGD" terpisah & penjamin "-" (${stepNorm.penjamin_dash_replaced || 0} baris)`,
-          afterExample: `Disatukan ke "UNIT IGD" (${stepNorm.igd_merged || 0} baris digabung) & "TIDAK TERCATAT"`,
-          status: 'Rapih & Konsisten',
+          beforeExample: `Label lama "IGD" terpisah & penjamin "-" (${fmtId(stepNorm.penjamin_dash_replaced || 0)} baris)`,
+          afterExample: `Disatukan ke "UNIT IGD" (${fmtId(stepNorm.igd_merged || 0)} baris digabung) & "TIDAK TERCATAT"`,
+          status: 'Rapi & Konsisten',
         },
       ],
       poliklinikLoads: loads,
       chronologicalSplit: [
         {
           phase: 'Data Latih (Belajar Pola)',
-          period: `Jan 2023 – ${modelMeta?.split_dates?.train_end || '2025-06-30'}`,
+          period: `1 Jan 2023 – ${formatIsoDateShortId(modelMeta?.split_dates?.train_end || '2025-06-30')}`,
           days: modelMeta?.train_days || 878,
           role: 'Melatih model mempelajari ritme mingguan & hari libur RSIA',
         },
         {
           phase: 'Data Validasi (Penyetelan)',
-          period: `Jul 2025 – ${modelMeta?.split_dates?.validation_end || '2025-12-31'}`,
+          period: `1 Jul 2025 – ${formatIsoDateShortId(modelMeta?.split_dates?.validation_end || '2025-12-31')}`,
           days: modelMeta?.val_days || 184,
           role: 'Menyesuaikan parameter agar prediksi tetap stabil',
         },
         {
           phase: 'Data Uji Independen (Ujian Adil)',
-          period: `Jan 2026 – ${modelMeta?.split_dates?.test_end || '2026-06-30'}`,
+          period: `1 Jan 2026 – ${formatIsoDateShortId(modelMeta?.split_dates?.test_end || '2026-06-30')}`,
           days: modelMeta?.test_days || 181,
           role: 'Mengukur akurasi sebenarnya pada 6 bulan yang belum pernah dilihat model',
         },
         {
           phase: 'Proyeksi Masa Depan (H2 2026)',
-          period: `${modelMeta?.split_dates?.future_projection_start || '2026-07-01'} – ${modelMeta?.split_dates?.future_projection_end || '2026-12-31'}`,
+          period: `${formatIsoDateShortId(modelMeta?.split_dates?.future_projection_start || '2026-07-01')} – ${formatIsoDateShortId(modelMeta?.split_dates?.future_projection_end || '2026-12-31')}`,
           days: modelMeta?.future_h2_2026_days || 184,
           role: 'Perkiraan operasional paruh kedua 2026 untuk RSIA',
         },
@@ -793,13 +813,13 @@ function buildTab4Payload(smDir) {
       plainMeaning: 'Rata-rata selisih ±5 pasien per hari (paling tepat di Total RS dan 4 poliklinik utama).',
     },
     {
-      model: 'Negative Binomial GLM (Statistik Data Cacah)',
+      model: 'Negative Binomial GLM (Statistik Jumlah Pasien)',
       key: 'Negative Binomial GLM',
       role: 'Model Pembanding Statistik',
-      mae: nbM.MAE ?? 4.985,
-      rmse: nbM.RMSE ?? 6.582,
-      wapePct: nbM.WAPE_pct ?? 22.31,
-      bias: nbM.Mean_Bias ?? 0.176,
+      mae: nbM.MAE ?? 4.965,
+      rmse: nbM.RMSE ?? 6.555,
+      wapePct: nbM.WAPE_pct ?? 22.22,
+      bias: nbM.Mean_Bias ?? 0.192,
       plainMeaning: 'Hampir imbang tipis di Total RS dan sangat berguna menjaga perkiraan di unit yang sepi.',
     },
     {
@@ -869,31 +889,34 @@ function buildTab5Payload(smDir) {
   const h2 = ht.H1_2_model_vs_baseline || {};
   const h3 = ht.H1_3_faktor_penentu_prediksi || {};
 
+  const permObj = evalMetrics?.permutation_importance_hgb || {};
+  const dowImp = Number(permObj.day_of_week?.mean_mae_increase ?? 0.6798);
+  const holImp = Number(permObj.is_holiday?.mean_mae_increase ?? 0.0545);
+
   const hypotheses = [
     {
       code: 'H1',
       title: 'Pola Kalender & Jadwal Dokter',
       claim: 'Jumlah kunjungan berbeda nyata antara hari kerja, akhir pekan, dan hari libur nasional.',
       status: h1.conclusion || 'Diterima',
-      evidence: `Hari kerja rata-rata ${h1.mean_workday ?? 33.31} pasien/hari, jauh lebih padat dibanding akhir pekan (${h1.mean_weekend ?? 23.75}) dan hari libur nasional (${h1.mean_holiday ?? 26.62}).`,
+      evidence: `Hari kerja rata-rata ${fmtId(h1.mean_workday ?? 33.31, 2)} pasien/hari, jauh lebih padat dibanding akhir pekan (${fmtId(h1.mean_weekend ?? 23.75, 2)}) dan hari libur nasional (${fmtId(h1.mean_holiday ?? 26.41, 2)}).`,
     },
     {
       code: 'H2',
       title: 'Keunggulan Model vs Cara Manual',
       claim: 'Model HistGradientBoosting & Negative Binomial GLM lebih tepat daripada menebak dari minggu lalu.',
       status: h2.conclusion || 'Diterima',
-      evidence: `Kedua model menekan rata-rata kesalahan hingga ${h2.mae_reduction_pct ?? 29.06}% (dari ${h2.baseline_naive_mae ?? 6.989} menjadi ${h2.best_mae ?? 4.958} pasien/hari).`,
+      evidence: `Kedua model menekan rata-rata kesalahan hingga ${fmtId(h2.mae_reduction_pct ?? 29.06, 2)}% (dari ${fmtId(h2.baseline_naive_mae ?? 6.989, 3)} menjadi ${fmtId(h2.best_mae ?? 4.958, 3)} pasien/hari).`,
     },
     {
       code: 'H3',
       title: 'Faktor Penentu Utama Ketepatan',
       claim: 'Jadwal praktik dokter per hari (hari dalam pekan) dan hari libur nasional menentukan ketepatan prediksi.',
       status: h3.conclusion || 'Diterima',
-      evidence: 'Pada uji pengaruh fitur, faktor hari dalam seminggu (+0,7954) menduduki peringkat #1 disusul hari libur nasional (+0,0340).',
+      evidence: `Pada uji pengaruh fitur, faktor hari dalam seminggu (+${fmtId(dowImp, 4)}) menduduki peringkat #1 disusul hari libur nasional (+${fmtId(holImp, 4)}).`,
     },
   ];
 
-  const permObj = evalMetrics?.permutation_importance_hgb || {};
   const featureImportance = Object.entries(permObj)
     .map(([code, vals]) => ({
       code,
@@ -925,16 +948,22 @@ function buildTab5Payload(smDir) {
     {
       file: '06_faktor_berpengaruh_feature_importance.png',
       title: 'Peringkat Faktor Paling Berpengaruh',
-      keyInsight: 'Jadwal hari praktik dokter (day_of_week) dan hari libur nasional menempati posisi teratas.',
+      keyInsight: 'Jadwal hari praktik dokter (hari dalam seminggu) dan hari libur nasional menempati posisi teratas.',
     },
-    ...((vizSummary?.generated_figures || []).filter(
-      (f) =>
-        ![
-          '06_prediksi_vs_aktual_2026.png',
-          '06_perbandingan_metrik_model.png',
-          '06_faktor_berpengaruh_feature_importance.png',
-        ].includes(f.file)
-    )),
+    ...((vizSummary?.generated_figures || [])
+      .filter(
+        (f) =>
+          ![
+            '06_prediksi_vs_aktual_2026.png',
+            '06_perbandingan_metrik_model.png',
+            '06_faktor_berpengaruh_feature_importance.png',
+          ].includes(f.file)
+      )
+      .map((f) => ({
+        file: f.file,
+        title: f.title,
+        keyInsight: f.keyInsight || f.key_insight || '',
+      }))),
   ].filter((f) => fs.existsSync(path.join(smDir, 'outputs/figures', f.file)));
 
   const resid = evalMetrics?.residual_diagnostics || {};
@@ -1068,20 +1097,20 @@ function buildTab6Payload(smDir) {
     {
       viewName: 'Ringkasan Angka Utama (KPI Kunjungan)',
       sourceFile: 'summary.json & trend_monthly.json',
-      metricShown: `${Number(kpiTotal.total_visits_all_time || 39042).toLocaleString('id-ID')} kunjungan historis (rata-rata ${kpiTotal.mean_daily_visits ?? 30.57}/hari)`,
+      metricShown: `${fmtId(kpiTotal.total_visits_all_time || 39042)} kunjungan historis (rata-rata ${fmtId(kpiTotal.mean_daily_visits ?? 30.57, 2)}/hari)`,
       targetPage: 'Beranda & Analisis Kunjungan',
     },
     {
       viewName: 'Grafik Perkiraan Paruh Kedua 2026',
       sourceFile: 'forecast_vs_actual.json',
-      metricShown: `Proyeksi ${Number(est2026.h2_projected || 3798).toLocaleString('id-ID')} pasien untuk ${h2Points.length || 184} hari (Jul–Des 2026)`,
+      metricShown: `Proyeksi ${fmtId(est2026.h2_projected || 3759)} pasien untuk ${fmtId(h2Points.length || 184)} hari (Jul–Des 2026)`,
       targetPage: 'Analisis Kunjungan (Grafik Proyeksi)',
     },
     {
       viewName: 'Distribusi Beban 7 Poliklinik',
       sourceFile: 'poli_load.json',
       metricShown: topPoli
-        ? `Urutan beban 7 unit layanan (tertinggi ${topPoli.poliklinik} ${topPoli.share_pct}%)`
+        ? `Urutan beban 7 unit layanan (tertinggi ${topPoli.poliklinik} ${fmtId(topPoli.share_pct, 2)}%)`
         : 'Porsi kunjungan 7 unit layanan RSIA',
       targetPage: 'Analisis Kunjungan (Panel Poliklinik)',
     },
@@ -1227,7 +1256,7 @@ const runStage = async (req, res) => {
       stageId,
       title: def.title,
       durationMs: result.durationMs,
-      message: `${def.title} berhasil dijalankan (${(result.durationMs / 1000).toFixed(1)} detik).`,
+      message: `${def.title} berhasil dijalankan (${fmtId(result.durationMs / 1000, 1)} detik).`,
       parsedTests,
       refreshedTab,
     });

@@ -279,18 +279,23 @@ export default function DokumenSop() {
   });
 
   return (
-    <div className="p-6 md:p-8 space-y-6 bg-slate-50 min-h-screen">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div className="rsia-page">
+      <div className="rsia-page-header">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Dokumen & Sosialisasi SOP</h1>
-          <p className="text-sm text-slate-500 mt-1">Katalog Standar Operasional Prosedur (SOP) resmi RSIA Qurrata A'yun.</p>
+          <p className="rsia-eyebrow">Pedoman Kerja • RSIA Qurrata A&apos;yun</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+            Dokumen &amp; Sosialisasi SOP
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Katalog Standar Operasional Prosedur (SOP) resmi RSIA Qurrata A&apos;yun.
+          </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
           <select
             value={selectedDivisi}
             onChange={(e) => setSelectedDivisi(e.target.value)}
-            className="px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-10 px-3.5 bg-slate-50 border border-clinical-border rounded-lg text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-deep"
           >
             <option value="SEMUA">Semua Divisi ({sops.length})</option>
             {divisiList.map((d) => (
@@ -301,9 +306,9 @@ export default function DokumenSop() {
           {canManageSop && (
             <button
               onClick={() => { setEditId(null); setIsModalOpen(true); }}
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+              className="h-10 px-4 bg-brand-deep hover:bg-brand-deeper text-white text-xs sm:text-sm font-bold rounded-lg shadow-xs transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
               Tambah SOP
             </button>
           )}
@@ -311,14 +316,13 @@ export default function DokumenSop() {
       </div>
 
       {message && (
-        <div className="p-4 text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl shadow-sm">
+        <div className="p-4 text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl">
           {message}
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
-        
-        <div className="p-4 border-b border-slate-200 bg-white flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div className="rsia-panel flex flex-col">
+        <div className="rsia-panel-header">
           <div className="flex p-1 bg-slate-100 rounded-xl w-full sm:w-auto">
             <button 
               onClick={() => setActiveTab('AKTIF')}

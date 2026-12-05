@@ -162,35 +162,27 @@ export default function LaporanSLA() {
   };
 
   return (
-    <main className="w-full p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="rsia-page">
       {/* HEADER & ACTION BUTTONS */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="rsia-page-header">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 text-xs font-bold uppercase rounded bg-indigo-100 text-indigo-800">
-              SLA Monitoring
-            </span>
-            <span className="text-xs text-slate-500 font-medium">
-              Role: {userRole}
-            </span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mt-1">
+          <p className="rsia-eyebrow">SLA Monitoring • Role {userRole}</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
             Laporan Kinerja SLA
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-0.5 text-xs sm:text-sm text-slate-500">
             Kepatuhan batas waktu penyelesaian tugas oleh Staf berbasis batas waktu (deadline) dan waktu pengumpulan.
           </p>
         </div>
 
         {/* Export Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => handleExport('excel')}
             disabled={isExporting !== null || loading}
-            className="flex items-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-400 text-white text-xs font-bold rounded-lg shadow-sm transition"
+            className="h-10 flex items-center gap-2 px-4 bg-brand-deep hover:bg-brand-deeper disabled:bg-emerald-400 text-white text-xs font-bold rounded-lg shadow-xs transition"
           >
-            
             <span>{isExporting === 'excel' ? 'Mengekspor...' : 'Export Excel (.xlsx)'}</span>
           </button>
 
@@ -198,30 +190,29 @@ export default function LaporanSLA() {
             type="button"
             onClick={() => handleExport('pdf')}
             disabled={isExporting !== null || loading}
-            className="flex items-center gap-2 px-4 py-2.5 bg-rose-700 hover:bg-rose-800 disabled:bg-rose-400 text-white text-xs font-bold rounded-lg shadow-sm transition"
+            className="h-10 flex items-center gap-2 px-4 bg-rose-700 hover:bg-rose-800 disabled:bg-rose-400 text-white text-xs font-bold rounded-lg shadow-xs transition"
           >
-            
             <span>{isExporting === 'pdf' ? 'Mengekspor...' : 'Export PDF (.pdf)'}</span>
           </button>
         </div>
       </div>
 
       {/* FILTER SECTION */}
-      <section className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+      <section className="rsia-panel">
+        <div className="rsia-panel-header">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
             Filter Laporan Kinerja
           </h3>
           <button
             type="button"
             onClick={() => setUseCustomDate(!useCustomDate)}
-            className="text-xs text-indigo-600 hover:text-indigo-800 font-bold underline"
+            className="text-xs text-brand-deep hover:underline font-bold"
           >
             {useCustomDate ? 'Gunakan Pilihan Preset Hari' : 'Gunakan Rentang Tanggal Manual'}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Filter Periode */}
           {!useCustomDate ? (
             <div>
@@ -524,6 +515,6 @@ export default function LaporanSLA() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }

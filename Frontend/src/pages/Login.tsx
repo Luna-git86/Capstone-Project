@@ -1,7 +1,7 @@
 // Frontend/src/pages/Login.tsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Sparkles, Lock, Phone } from 'lucide-react';
+import { CheckCircle2, Sparkles, Lock, Phone, Eye, EyeOff } from 'lucide-react';
 import api from '../services/api';
 import { getDashboardByRole } from '../App';
 import { setAuthSession } from '../utils/authStorage';
@@ -18,6 +18,7 @@ const Login: React.FC = () => {
     noHp: '',
     password: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [showForgotInfo, setShowForgotInfo] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -116,18 +117,15 @@ const Login: React.FC = () => {
         </div>
       )}
 
-      <div className="w-full lg:max-w-5xl lg:grid lg:grid-cols-2 lg:rounded-[2rem] lg:overflow-hidden lg:shadow-2xl lg:shadow-brand-deep/20 bg-white">
-        {/* Panel Hero: atas pada mobile, kiri pada desktop */}
-        <div className="relative bg-brand-deep text-white overflow-hidden h-[38dvh] min-h-[240px] lg:h-auto lg:min-h-[600px] flex flex-col">
-          <div aria-hidden="true" className="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-brand-mint/25 blur-2xl" />
-          <div aria-hidden="true" className="absolute bottom-10 -left-16 w-48 h-48 rounded-full bg-white/5" />
-
-          <div className="relative z-10 flex items-center gap-3 p-5 lg:p-8">
-            <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center font-extrabold text-sm">
+      <div className="w-full lg:max-w-5xl lg:grid lg:grid-cols-12 lg:rounded-2xl lg:overflow-hidden lg:border lg:border-clinical-border lg:shadow-xl lg:shadow-brand-deep/12 bg-white">
+        {/* Panel Hero: atas pada mobile, kiri (6/12) pada desktop */}
+        <div className="lg:col-span-6 relative bg-brand-deep text-white overflow-hidden h-[38dvh] min-h-[240px] lg:h-auto lg:min-h-[580px] flex flex-col">
+          <div className="relative z-10 flex items-center gap-3 p-5 lg:p-8 border-b border-white/10">
+            <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/15 flex items-center justify-center font-extrabold text-xs tracking-wider">
               RS
             </div>
             <div>
-              <p className="font-extrabold leading-tight">E-Ticketing RSIA</p>
+              <p className="font-extrabold text-sm leading-tight">E-Ticketing RSIA</p>
               <p className="text-xs text-white/70">{"Qurrata A'yun Samarinda"}</p>
             </div>
           </div>
@@ -136,26 +134,27 @@ const Login: React.FC = () => {
             src="/images/hero-clinic.png"
             alt=""
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 mx-auto h-[78%] lg:h-[62%] w-auto object-contain object-bottom lg:bottom-28 [mask-image:radial-gradient(closest-side,black_72%,transparent)]"
+            className="absolute inset-x-0 bottom-0 mx-auto h-[74%] lg:h-[58%] w-auto object-contain object-bottom lg:bottom-28 [mask-image:radial-gradient(closest-side,black_72%,transparent)]"
           />
 
-          <div className="relative z-10 mt-auto hidden lg:block p-8">
-            <h2 className="text-3xl font-extrabold leading-tight text-balance">
-              Kelola tugas & laporan rumah sakit dengan mudah
+          <div className="relative z-10 mt-auto hidden lg:block p-8 border-t border-white/10 bg-brand-deeper/30">
+            <h2 className="text-2xl font-extrabold leading-tight text-balance">
+              Kelola tugas &amp; laporan rumah sakit dengan terstruktur
             </h2>
-            <p className="mt-2 text-sm text-white/75 leading-relaxed max-w-sm">
+            <p className="mt-2 text-xs text-white/75 leading-relaxed max-w-sm">
               Pantau penugasan, eskalasi tiket, dan analitik kunjungan dalam satu dasbor terpadu.
             </p>
           </div>
         </div>
 
-        {/* Panel Form: lembar putih membulat pada mobile */}
-        <div className="relative -mt-8 lg:mt-0 rounded-t-[2rem] lg:rounded-none bg-white px-6 pt-8 pb-10 sm:px-10 lg:p-12 flex flex-col justify-center min-h-[calc(62dvh+2rem)] lg:min-h-0">
+        {/* Panel Form: kanan (6/12) pada desktop */}
+        <div className="lg:col-span-6 relative -mt-8 lg:mt-0 rounded-t-2xl lg:rounded-none bg-white px-6 pt-8 pb-10 sm:px-10 lg:p-12 flex flex-col justify-center min-h-[calc(62dvh+2rem)] lg:min-h-0">
           <div className="mb-7">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-clinical-ink">
+            <p className="rsia-eyebrow mb-1">Portal Internal Pegawai</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-clinical-ink tracking-tight">
               Selamat Datang
             </h1>
-            <p className="text-sm text-slate-400 mt-1">Masuk ke Sistem E-Ticketing RSIA</p>
+            <p className="text-sm text-slate-500 mt-1">Masuk ke Sistem E-Ticketing RSIA</p>
           </div>
 
           {error && (
@@ -198,17 +197,28 @@ const Login: React.FC = () => {
                   Lupa Password?
                 </button>
               </div>
-              <input
-                type="password"
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                required
-                autoComplete="current-password"
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-clinical-ink placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0f5c43] focus:ring-4 focus:ring-emerald-100 transition"
-                placeholder="Masukkan password"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  autoComplete="current-password"
+                  className="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-clinical-ink placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0f5c43] focus:ring-4 focus:ring-emerald-100 transition"
+                  placeholder="Masukkan password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                  title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-xl text-slate-500 hover:text-[#0f5c43] hover:bg-emerald-50 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {showForgotInfo && (
@@ -223,7 +233,7 @@ const Login: React.FC = () => {
             <button
               type="submit"
               disabled={loading || Boolean(loginSuccess)}
-              className="w-full py-3.5 px-4 bg-[#0f5c43] hover:bg-[#0c4935] disabled:bg-slate-300 text-white font-bold rounded-2xl shadow-lg shadow-[#0f5c43]/20 transition-all duration-200 active:scale-98 flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-4 bg-[#0f5c43] hover:bg-[#0c4935] active:bg-[#0a3d2c] disabled:bg-[#0f5c43]/85 text-white font-bold rounded-2xl shadow-lg shadow-[#0f5c43]/25 opacity-100 transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait"
             >
               {loading ? (
                 <>
@@ -231,7 +241,7 @@ const Login: React.FC = () => {
                   <span>Memverifikasi Akun...</span>
                 </>
               ) : (
-                <span> Login </span>
+                <span>Masuk ke Sistem</span>
               )}
             </button>
           </form>

@@ -33,13 +33,34 @@ const DEFAULT_ID_TO_DIVISI = {
 };
 
 const DEFAULT_PELAYANAN_MEDIS_POLIKLINIK = [
+  'UNIT IGD',
   'POLIKLINIK OBGYN',
   'POLIKLINIK UMUM',
-  'UNIT IGD',
   'POLIKLINIK ANAK',
   'POLIKLINIK BEDAH',
   'BBL (BAYI BARU LAHIR)',
 ];
+
+const POLI_PRIORITY_ORDER = [
+  'UNIT IGD',
+  'POLIKLINIK OBGYN',
+  'POLIKLINIK UMUM',
+  'POLIKLINIK ANAK',
+  'LABORATORIUM',
+  'POLIKLINIK BEDAH',
+  'BBL (BAYI BARU LAHIR)',
+];
+
+function sortPoliNamesByLoad(names = []) {
+  return [...names].sort((a, b) => {
+    const ia = POLI_PRIORITY_ORDER.indexOf(a);
+    const ib = POLI_PRIORITY_ORDER.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
 
 // Cache memory sederhana
 const cache = new Map();
@@ -111,19 +132,35 @@ function filterForKadiv(filename, data, allowedPolis, divisiName) {
     case 'summary.json': {
       // Hapus KPI Total RS secara ketat
       delete cloned.kpi_total_rs;
+      const filteredEntries = Object.entries(cloned.by_poliklinik || {})
+        .filter(([poliName]) => polisSet.has(poliName))
+        .sort(([, a], [, b]) => (Number(b?.total_visits) || 0) - (Number(a?.total_visits) || 0));
+      const allowedTotalVisits = filteredEntries.reduce(
+        (acc, [, info]) => acc + (Number(info?.total_visits) || 0),
+        0
+      );
       const filteredPoli = {};
-      if (cloned.by_poliklinik) {
-        for (const [poliName, info] of Object.entries(cloned.by_poliklinik)) {
-          if (polisSet.has(poliName)) {
-            filteredPoli[poliName] = info;
-          }
+      let runningShare = 0;
+      filteredEntries.forEach(([poliName, info], idx) => {
+        let sharePct =
+          allowedTotalVisits > 0
+            ? Number((((Number(info?.total_visits) || 0) / allowedTotalVisits) * 100).toFixed(2))
+            : 0;
+        if (idx === filteredEntries.length - 1 && allowedTotalVisits > 0) {
+          sharePct = Number(Math.max(0, 100 - runningShare).toFixed(2));
+        } else {
+          runningShare += sharePct;
         }
-      }
+        filteredPoli[poliName] = {
+          ...info,
+          share_pct: sharePct,
+        };
+      });
       cloned.by_poliklinik = filteredPoli;
       cloned.role_scope = {
         role: 'KADIV',
         divisi: divisiName || 'Tidak Terpetakan',
-        accessible_poliklinik: Array.from(polisSet),
+        accessible_poliklinik: Object.keys(filteredPoli),
         note: 'Data dibatasi khusus untuk poliklinik di bawah divisi Anda.',
       };
       return cloned;
@@ -164,29 +201,53 @@ function filterForKadiv(filename, data, allowedPolis, divisiName) {
 
     case 'poli_load.json': {
       if (Array.isArray(cloned.poliklinik_loads)) {
-        cloned.poliklinik_loads = cloned.poliklinik_loads.filter((item) =>
-          polisSet.has(item.poliklinik)
+        const filteredLoads = cloned.poliklinik_loads
+          .filter((item) => polisSet.has(item.poliklinik))
+          .sort((a, b) => (Number(b.total_visits) || 0) - (Number(a.total_visits) || 0));
+        const totalDivisiVisits = filteredLoads.reduce(
+          (acc, item) => acc + (Number(item.total_visits) || 0),
+          0
         );
+        let runningPct = 0;
+        cloned.poliklinik_loads = filteredLoads.map((item, idx) => {
+          let pct =
+            totalDivisiVisits > 0
+              ? Number((((Number(item.total_visits) || 0) / totalDivisiVisits) * 100).toFixed(2))
+              : 0;
+          if (idx === filteredLoads.length - 1 && totalDivisiVisits > 0) {
+            pct = Number(Math.max(0, 100 - runningPct).toFixed(2));
+          } else {
+            runningPct += pct;
+          }
+          return {
+            ...item,
+            share_pct: pct,
+          };
+        });
       }
       cloned.role_scope = {
         role: 'KADIV',
         divisi: divisiName || 'Tidak Terpetakan',
-        accessible_poliklinik: Array.from(polisSet),
+        accessible_poliklinik: sortPoliNamesByLoad(Array.from(polisSet)),
       };
       return cloned;
     }
 
     case 'meta.json': {
       if (Array.isArray(cloned.poliklinik_list)) {
-        cloned.poliklinik_list = cloned.poliklinik_list.filter((p) => polisSet.has(p));
+        cloned.poliklinik_list = sortPoliNamesByLoad(
+          cloned.poliklinik_list.filter((p) => polisSet.has(p))
+        );
       }
       if (Array.isArray(cloned.primary_poliklinik)) {
-        cloned.primary_poliklinik = cloned.primary_poliklinik.filter((p) => polisSet.has(p));
+        cloned.primary_poliklinik = sortPoliNamesByLoad(
+          cloned.primary_poliklinik.filter((p) => polisSet.has(p))
+        );
       }
       cloned.role_scope = {
         role: 'KADIV',
         divisi: divisiName || 'Tidak Terpetakan',
-        accessible_poliklinik: Array.from(polisSet),
+        accessible_poliklinik: sortPoliNamesByLoad(Array.from(polisSet)),
       };
       return cloned;
     }
@@ -253,7 +314,19 @@ const getDashboardData = async (req, res) => {
 
     // 4. Hak Akses & Penyaringan Server-Side (RBAC)
     if (role === 'DIREKTUR') {
-      // Direktur melihat seluruh data (Total RS + seluruh Poliklinik)
+      // Direktur melihat seluruh data (Total RS + seluruh Poliklinik diurutkan dari beban tertinggi)
+      if (requestedFile === 'summary.json' && data?.by_poliklinik) {
+        const sortedPoli = {};
+        Object.entries(data.by_poliklinik)
+          .sort(([, a], [, b]) => (Number(b?.total_visits) || 0) - (Number(a?.total_visits) || 0))
+          .forEach(([k, v]) => {
+            sortedPoli[k] = v;
+          });
+        return res.status(200).json({
+          success: true,
+          data: { ...data, by_poliklinik: sortedPoli },
+        });
+      }
       return res.status(200).json({
         success: true,
         data,

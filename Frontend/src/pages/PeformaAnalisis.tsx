@@ -125,125 +125,148 @@ const PeformaAnalisis: React.FC = () => {
   );
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">
-          Analisis Performa & Kepatuhan SLA Divisi RSIA Qurrata A'yun
-        </h1>
-        <p className="text-sm text-slate-500">
-          Data analitik real-time yang dihitung langsung dari riwayat tiket dan penyelesaian tugas di database.
-        </p>
+    <div className="rsia-page">
+      <div className="rsia-page-header">
+        <div>
+          <p className="rsia-eyebrow">Analitik Operasional • Kinerja Divisi</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+            Analisis Performa &amp; Kepatuhan SLA Divisi
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Data analitik real-time yang dihitung langsung dari riwayat tiket dan penyelesaian tugas RSIA Qurrata A&apos;yun.
+          </p>
+        </div>
       </div>
 
-      {/* Kartu Ringkasan Utama */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500 uppercase">
-            Kepatuhan SLA Rumah Sakit
+      {/* Kartu Ringkasan Utama (Grid 4 Kolom Sejajar) */}
+      <div className="rsia-kpi-grid-4">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            Kepatuhan SLA RS
           </p>
-          <p className="text-3xl font-bold text-emerald-600 mt-1">
-            {persentaseSLATotal}%
-          </p>
-          <p className="text-xs text-slate-400 mt-1">
-            {selesaiTepatWaktu.length} dari {tugasSelesai.length} tugas selesai tepat waktu
-          </p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-[#0f5c43] tabular-nums">
+              {persentaseSLATotal}%
+            </p>
+            <p className="text-[11px] text-slate-500 mt-1">
+              {selesaiTepatWaktu.length} dari {tugasSelesai.length} tugas tepat waktu
+            </p>
+          </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500 uppercase">
-            Total Tiket & Tugas
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            Total Tiket &amp; Tugas
           </p>
-          <p className="text-3xl font-bold text-slate-800 mt-1">{totalTugas}</p>
-          <p className="text-xs text-slate-400 mt-1">
-            {tugasAktif.length} aktif • {tugasSelesai.length} selesai
-          </p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-slate-900 tabular-nums">{totalTugas}</p>
+            <p className="text-[11px] text-slate-500 mt-1">
+              {tugasAktif.length} aktif • {tugasSelesai.length} selesai
+            </p>
+          </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500 uppercase">
-            Rata-Rata Waktu Penyelesaian
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            Rata-Rata Penyelesaian
           </p>
-          <p className="text-3xl font-bold text-blue-600 mt-1">
-            {rataRataJam} <span className="text-base font-medium">Jam</span>
-          </p>
-          <p className="text-xs text-slate-400 mt-1">
-            Dihitung dari waktu lapor hingga disetujui selesai
-          </p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-blue-700 tabular-nums">
+              {rataRataJam} <span className="text-sm font-semibold">Jam</span>
+            </p>
+            <p className="text-[11px] text-slate-500 mt-1">
+              Dari waktu lapor hingga selesai
+            </p>
+          </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500 uppercase">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Divisi Terpantau
           </p>
-          <p className="text-3xl font-bold text-indigo-600 mt-1">
-            {divisiStats.length}
-          </p>
-          <p className="text-xs text-slate-400 mt-1">
-            Unit kerja aktif di RSIA Qurrata A'yun
-          </p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-indigo-700 tabular-nums">
+              {divisiStats.length}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-1">
+              Unit kerja aktif RSIA
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Tabel & Grafik Bar Performa Per Divisi */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <h2 className="text-lg font-bold text-slate-800">
-          Perbandingan Kinerja Penyelesaian Tugas per Divisi
-        </h2>
-
-        {loading ? (
-          <p className="text-sm text-slate-500 py-6 text-center">
-            Memuat data analitik dari database...
-          </p>
-        ) : divisiStats.length === 0 ? (
-          <p className="text-sm text-slate-400 py-6 text-center">
-            Belum ada data tiket di database untuk dianalisis.
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {divisiStats.map((d) => (
-              <div
-                key={d.namaDivisi}
-                className="p-4 rounded-xl border border-slate-100 bg-slate-50/60 space-y-2"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="font-bold text-slate-800 text-sm">
-                      {d.namaDivisi}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Total: <strong>{d.totalTugas}</strong> tugas ({d.selesai} selesai,{' '}
-                      {d.aktif} aktif, {d.terlambat} terlambat)
-                    </p>
-                  </div>
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-bold ${
-                      d.persentaseSLA >= 85
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : d.persentaseSLA >= 60
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-rose-100 text-rose-800'
-                    }`}
-                  >
-                    Skor SLA: {d.persentaseSLA}%
-                  </span>
-                </div>
-
-                <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all ${
-                      d.persentaseSLA >= 85
-                        ? 'bg-emerald-500'
-                        : d.persentaseSLA >= 60
-                        ? 'bg-amber-500'
-                        : 'bg-rose-500'
-                    }`}
-                    style={{ width: `${d.persentaseSLA}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+      {/* Grid 2 Kolom Performa Per Divisi */}
+      <div className="rsia-panel">
+        <div className="rsia-panel-header">
+          <div>
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
+              Perbandingan Kinerja Penyelesaian Tugas per Divisi
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Rincian rasio kepatuhan SLA dan beban kerja per unit kerja.
+            </p>
           </div>
-        )}
+          <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-[#0f5c43] border border-emerald-200 tabular-nums">
+            {divisiStats.length} Divisi
+          </span>
+        </div>
+
+        <div className="p-5">
+          {loading ? (
+            <p className="text-sm text-slate-500 py-8 text-center">
+              Memuat data analitik dari database...
+            </p>
+          ) : divisiStats.length === 0 ? (
+            <p className="text-sm text-slate-400 py-8 text-center">
+              Belum ada data tiket di database untuk dianalisis.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {divisiStats.map((d) => (
+                <div
+                  key={d.namaDivisi}
+                  className="p-4 rounded-xl border border-clinical-border bg-slate-50/50 space-y-3 flex flex-col justify-between"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-900 text-sm truncate">
+                        {d.namaDivisi}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Total: <strong className="tabular-nums text-slate-700">{d.totalTugas}</strong> tugas ({d.selesai} selesai,{' '}
+                        {d.aktif} aktif, {d.terlambat} terlambat)
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded-md text-xs font-bold shrink-0 tabular-nums ${
+                        d.persentaseSLA >= 85
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : d.persentaseSLA >= 60
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-rose-100 text-rose-800'
+                      }`}
+                    >
+                      SLA {d.persentaseSLA}%
+                    </span>
+                  </div>
+
+                  <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        d.persentaseSLA >= 85
+                          ? 'bg-emerald-600'
+                          : d.persentaseSLA >= 60
+                          ? 'bg-amber-500'
+                          : 'bg-rose-500'
+                      }`}
+                      style={{ width: `${d.persentaseSLA}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -151,26 +151,54 @@ export default function RiwayatLaporan() {
   const countSelesai = myReports.filter((t) => getEffectiveStatus(t) === 'SELESAI').length;
 
   return (
-    <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-6 bg-slate-50 min-h-screen">
-      <div>
-        <span className="px-3 py-1 text-xs font-bold bg-indigo-100 text-indigo-800 rounded border border-indigo-200 uppercase tracking-wider">
-          Akses Profil ({userRole})
-        </span>
-        <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mt-3">
-          Riwayat Laporan Saya
-        </h1>
-        <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-          Pantau status penanganan dari semua masalah fasilitas atau arahan yang telah Anda buat/laporkan ke sistem.
-        </p>
+    <div className="rsia-page">
+      <div className="rsia-page-header">
+        <div>
+          <p className="rsia-eyebrow">Akses Profil • {userRole}</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+            Riwayat Laporan Saya
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+            Pantau status penanganan dari semua masalah fasilitas atau arahan yang telah Anda buat/laporkan ke sistem.
+          </p>
+        </div>
+      </div>
+
+      {/* Ringkasan Status Laporan (Grid 4 Kolom) */}
+      <div className="rsia-kpi-grid-4">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Laporan</p>
+          <div className="mt-2 pt-2 border-t border-slate-100">
+            <p className="text-2xl font-extrabold text-slate-900 tabular-nums">{myReports.length}</p>
+          </div>
+        </div>
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Menunggu</p>
+          <div className="mt-2 pt-2 border-t border-slate-100">
+            <p className="text-2xl font-extrabold text-amber-600 tabular-nums">{countMenunggu}</p>
+          </div>
+        </div>
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Diproses</p>
+          <div className="mt-2 pt-2 border-t border-slate-100">
+            <p className="text-2xl font-extrabold text-blue-700 tabular-nums">{countDiproses}</p>
+          </div>
+        </div>
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Selesai</p>
+          <div className="mt-2 pt-2 border-t border-slate-100">
+            <p className="text-2xl font-extrabold text-[#0f5c43] tabular-nums">{countSelesai}</p>
+          </div>
+        </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium rounded-xl shadow-sm">
+        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium rounded-xl">
           {error}
         </div>
       )}
 
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div className="rsia-panel p-4 flex flex-col md:flex-row gap-3 justify-between items-start md:items-center">
         <div className="flex flex-wrap gap-2">
           {['Semua', 'Menunggu', 'Diproses', 'Selesai'].map((tab) => {
             const isActive = activeFilter === tab;
@@ -184,10 +212,10 @@ export default function RiwayatLaporan() {
               <button
                 key={tab}
                 onClick={() => setActiveFilter(tab)}
-                className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold border transition-colors ${
                   isActive
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    ? 'bg-brand-deep text-white border-brand-deep shadow-xs'
+                    : 'bg-white text-slate-600 border-clinical-border hover:bg-slate-50'
                 }`}
               >
                 {tab} {countLabel}
@@ -196,25 +224,25 @@ export default function RiwayatLaporan() {
           })}
         </div>
 
-        <div className="w-full md:w-64 relative">
+        <div className="w-full md:w-72 relative">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari ID tiket atau judul..."
-            className="w-full pl-4 pr-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-600 focus:outline-none"
+            className="w-full h-9 px-3.5 bg-slate-50 border border-clinical-border rounded-lg text-xs focus:bg-white focus:ring-2 focus:ring-brand-deep focus:outline-none"
           />
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {loading ? (
-          <div className="text-center py-12 text-slate-500 bg-white rounded-xl border border-slate-200 animate-pulse font-medium">
+          <div className="lg:col-span-2 text-center py-12 text-slate-500 rsia-panel animate-pulse font-medium">
             Memuat laporan Anda...
           </div>
         ) : filteredReports.length === 0 ? (
-          <div className="text-center py-16 text-slate-500 bg-white rounded-xl border border-dashed border-slate-300">
-            <p className="text-sm font-bold text-slate-400">Belum ada laporan di kategori ini.</p>
+          <div className="lg:col-span-2 text-center py-16 text-slate-500 bg-white rounded-xl border border-dashed border-slate-300">
+            <p className="text-sm font-bold text-slate-500">Belum ada laporan di kategori ini.</p>
             <p className="text-xs mt-1">Anda belum membuat atau melaporkan tiket apa pun.</p>
           </div>
         ) : (

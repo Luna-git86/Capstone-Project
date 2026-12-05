@@ -34,8 +34,9 @@ export default function DashboardStaff() {
   const navigate = useNavigate();
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [filterPrioritas, setFilterPrioritas] = useState<'ALL' | 'HIGH' | 'DIPROSES'>('ALL');
+  const [filterPrioritas, setFilterPrioritas] = useState<'ALL' | 'HIGH' | 'MENUNGGU_TRIASE' | 'DIPROSES'>('ALL');
   const [loading, setLoading] = useState<boolean>(true);
+  const [startingTaskId, setStartingTaskId] = useState<number | null>(null);
 
   const userName = getAuthUserName('Rekan Staf');
   const userRole = getAuthRole() || 'STAF';
@@ -115,6 +116,7 @@ export default function DashboardStaff() {
           Boolean(t.deadline && new Date(t.deadline) < new Date())
         );
       }
+      if (filterPrioritas === 'MENUNGGU_TRIASE') return t.status === 'MENUNGGU_TRIASE';
       if (filterPrioritas === 'DIPROSES') return t.status === 'DIPROSES';
       return true;
     });
@@ -156,6 +158,39 @@ export default function DashboardStaff() {
     }
   };
 
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'MENUNGGU_TRIASE':
+        return 'Belum Dikerjakan';
+      case 'DIPROSES':
+        return 'Sedang Dikerjakan';
+      case 'MENUNGGU_VALIDASI':
+        return 'Menunggu Validasi';
+      case 'HOLD_ESKALASI':
+        return 'Ada Kendala';
+      default:
+        return status.replace('_', ' ');
+    }
+  };
+
+  const handleKerjakanTugas = async (e: React.MouseEvent, ticketId: number) => {
+    e.stopPropagation();
+    setStartingTaskId(ticketId);
+    try {
+      await api.patch(`/tickets/${ticketId}/status`, {
+        status: 'DIPROSES',
+      });
+      await fetchTickets();
+    } catch (error: unknown) {
+      const msg =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Gagal memperbarui status pengerjaan tugas.';
+      alert(msg);
+    } finally {
+      setStartingTaskId(null);
+    }
+  };
+
   const formatDeadline = (iso: string | null): { formatted: string; isPast: boolean } => {
     if (!iso) return { formatted: 'Tidak ada deadline', isPast: false };
     const d = new Date(iso);
@@ -170,32 +205,31 @@ export default function DashboardStaff() {
   };
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto space-y-6">
-      {/* 1. HERO GREETING DENGAN DESAIN BRAND DEEP & ORGANIC SHAPES */}
-      <section className="relative bg-brand-deep text-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-brand-deep/15 overflow-hidden">
-        {/* Bentuk dekoratif organik tema RSIA */}
-        <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-brand-mint/25 blur-2xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-16 w-52 h-52 rounded-full bg-white/5 blur-xl" />
-
-        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-xs font-semibold text-white/90">
-              <span className="w-2 h-2 rounded-full bg-brand-mint animate-pulse" />
-              <span>{userDivisi} • {userRole} Siaga</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              {getGreeting()}, {userName}!
+    <div className="rsia-page">
+      {/* 1. HEADER OPERASIONAL STAF (Grid 12 Kolom: 8 Info + 4 Aksi) */}
+      <section className="bg-brand-deep text-white rounded-2xl border border-brand-deeper shadow-sm overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 sm:p-6 items-center">
+          <div className="lg:col-span-8 space-y-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-mint">
+              {userDivisi} • {userRole} Siaga
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+              {getGreeting()}, {userName}
             </h1>
-            <p className="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed">
-              Terdapat <span className="font-bold text-white underline decoration-brand-orange underline-offset-4">{tugasAktif.length} tugas aktif</span> yang memerlukan penanganan Anda hari ini.
+            <p className="text-xs sm:text-sm text-white/80 max-w-2xl leading-relaxed">
+              Terdapat{' '}
+              <span className="font-bold text-white underline decoration-brand-orange underline-offset-4">
+                {tugasAktif.length} tugas aktif
+              </span>{' '}
+              yang memerlukan penanganan Anda hari ini.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-2.5">
             <button
               type="button"
               onClick={() => navigate('/laporkan-masalah')}
-              className="flex-1 sm:flex-none h-12 min-h-[48px] px-5 bg-brand-orange hover:bg-brand-orange/90 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md shadow-brand-orange/20 transition flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none h-10 px-4 bg-brand-orange hover:bg-[#e06934] text-white font-bold text-xs sm:text-sm rounded-lg shadow-xs transition flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               <span>Laporkan Masalah</span>
@@ -203,7 +237,7 @@ export default function DashboardStaff() {
             <button
               type="button"
               onClick={() => navigate('/semua-tugas')}
-              className="flex-1 sm:flex-none h-12 min-h-[48px] px-4 bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-xs sm:text-sm rounded-2xl border border-white/15 transition flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none h-10 px-4 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm rounded-lg border border-white/20 transition flex items-center justify-center gap-2"
             >
               <span>Semua Tugas</span>
               <ArrowRight className="w-4 h-4" />
@@ -212,20 +246,20 @@ export default function DashboardStaff() {
         </div>
       </section>
 
-      {/* 2. STATISTIK CEPAT DENGAN KARTU MODERN */}
-      <section className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
+      {/* 2. STATISTIK CEPAT (Grid 3 Kolom Sejajar 4/12 x 3) */}
+      <section className="rsia-kpi-grid-3">
         {/* Tugas Aktif */}
-        <div className="bg-white p-5 rounded-3xl border border-clinical-border shadow-xs hover:shadow-md transition flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rsia-kpi-card">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Tugas Aktif
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Clock className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200/70 text-blue-700 flex items-center justify-center shrink-0">
+              <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3">
-            <p className="text-3xl sm:text-4xl font-extrabold text-blue-600 tracking-tight">
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-blue-700 tracking-tight tabular-nums">
               {tugasAktif.length}
             </p>
             <p className="text-[11px] font-medium text-slate-500 mt-1 truncate">
@@ -235,17 +269,17 @@ export default function DashboardStaff() {
         </div>
 
         {/* Tugas Selesai */}
-        <div className="bg-white p-5 rounded-3xl border border-clinical-border shadow-xs hover:shadow-md transition flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rsia-kpi-card">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Tugas Selesai
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-brand-mint flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200/70 text-[#0f5c43] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3">
-            <p className="text-3xl sm:text-4xl font-extrabold text-brand-deep tracking-tight">
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-[#0f5c43] tracking-tight tabular-nums">
               {tugasSelesai.length}
             </p>
             <p className="text-[11px] font-medium text-slate-500 mt-1 truncate">
@@ -254,43 +288,39 @@ export default function DashboardStaff() {
           </div>
         </div>
 
-        {/* Prioritas Mendesak */}
-        {/* Tugas Terlambat */}
         {/* Prioritas Tinggi */}
-        <div className="col-span-2 md:col-span-1 bg-white p-5 rounded-3xl border border-clinical-border shadow-xs hover:shadow-md transition flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rsia-kpi-card">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Prioritas Tinggi
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200/70 text-rose-600 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3">
-            <div className="flex items-baseline gap-2">
-              <p className="text-3xl sm:text-4xl font-extrabold text-rose-600 tracking-tight">
-                {tugasPrioritasAtauTerlambat.length}
-              </p>
-            </div>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-rose-600 tracking-tight tabular-nums">
+              {tugasPrioritasAtauTerlambat.length}
+            </p>
             <p className="text-[11px] font-medium text-slate-500 mt-1 truncate">
-              Urgensi tinggi & lewat batas waktu
+              Urgensi tinggi &amp; lewat batas waktu
             </p>
           </div>
         </div>
       </section>
 
-      {/* 3. DAFTAR TUGAS PRIORITAS HARI INI (CARD LIST MOBILE-FIRST) */}
-      <section className="bg-white rounded-3xl border border-clinical-border shadow-xs p-5 sm:p-7 space-y-5">
+      {/* 3. DAFTAR TUGAS PRIORITAS HARI INI */}
+      <section className="rsia-panel">
         {/* Header & Search */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-clinical-border/60 pb-4">
+        <div className="rsia-panel-header">
           <div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-clinical-ink tracking-tight flex items-center gap-2">
+            <h2 className="text-base font-extrabold text-clinical-ink tracking-tight flex items-center gap-2">
               <span>Tugas Prioritas Hari Ini</span>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 tabular-nums">
                 {filteredList.length}
               </span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Daftar tiket penugasan yang ditugaskan kepada Anda
             </p>
           </div>
@@ -301,12 +331,13 @@ export default function DashboardStaff() {
               placeholder="Cari nama tugas atau ruangan..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-11 pl-10 pr-4 bg-slate-50 border border-clinical-border rounded-2xl text-xs sm:text-sm font-medium text-clinical-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-deep focus:bg-white transition"
+              className="w-full h-10 pl-9 pr-3.5 bg-white border border-clinical-border rounded-lg text-xs sm:text-sm font-medium text-clinical-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-deep transition"
             />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
           </div>
         </div>
 
+        <div className="p-5 space-y-4">
         {/* Tab Filter */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <button
@@ -331,6 +362,17 @@ export default function DashboardStaff() {
           >
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
             <span>Mendesak ({tugasPrioritasAtauTerlambat.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterPrioritas('MENUNGGU_TRIASE')}
+            className={`h-9 px-4 rounded-xl text-xs font-bold transition whitespace-nowrap active:scale-95 ${
+              filterPrioritas === 'MENUNGGU_TRIASE'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200'
+            }`}
+          >
+            Belum Dikerjakan
           </button>
           <button
             type="button"
@@ -389,7 +431,7 @@ export default function DashboardStaff() {
                           {pStyle.label}
                         </span>
                         <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase ${getStatusStyle(ticket.status)}`}>
-                          {ticket.status.replace('_', ' ')}
+                          {getStatusLabel(ticket.status)}
                         </span>
                       </div>
                     </div>
@@ -429,17 +471,29 @@ export default function DashboardStaff() {
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/detail-tugas/${ticket.id}`);
-                        }}
-                        className="h-10 px-3.5 bg-brand-deep group-hover:bg-brand-orange text-white rounded-2xl text-xs font-bold transition flex items-center gap-1 shrink-0"
-                      >
-                        <span>Lihat</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {ticket.status === 'MENUNGGU_TRIASE' && (
+                          <button
+                            type="button"
+                            disabled={startingTaskId === ticket.id}
+                            onClick={(e) => handleKerjakanTugas(e, ticket.id)}
+                            className="h-10 px-3.5 bg-brand-orange hover:bg-brand-orange/90 active:scale-95 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1 disabled:opacity-50"
+                          >
+                            <span>{startingTaskId === ticket.id ? 'Memproses...' : 'Kerjakan'}</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/detail-tugas/${ticket.id}`);
+                          }}
+                          className="h-10 px-3.5 bg-brand-deep group-hover:bg-brand-orange text-white rounded-2xl text-xs font-bold transition flex items-center gap-1 shrink-0"
+                        >
+                          <span>Lihat</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -447,6 +501,7 @@ export default function DashboardStaff() {
             })}
           </div>
         )}
+        </div>
       </section>
     </div>
   );

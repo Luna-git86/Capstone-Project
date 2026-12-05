@@ -170,7 +170,10 @@ def fig3_poli_load_and_dynamics(df_poli: pd.DataFrame, out_path: Path):
     colors = [COLORS["danger"], COLORS["primary"], COLORS["teal"], COLORS["purple"], COLORS["gray"]]
     axes[0].pie(
         slices.values,
-        labels=[f"{k}\n({v:,} | {v/slices.sum():.1%})" for k, v in slices.items()],
+        labels=[
+            f"{k}\n({f'{int(v):,}'.replace(',', '.')} | {f'{v / slices.sum() * 100:.1f}%'.replace('.', ',')})"
+            for k, v in slices.items()
+        ],
         colors=colors,
         startangle=140,
         wedgeprops=dict(width=0.4, edgecolor="w", linewidth=1.5),
@@ -204,7 +207,9 @@ def fig4_penjamin_and_patient_type(df_visits: pd.DataFrame, out_path: Path):
 
     axes[0].barh(penjamin_counts.index[::-1], penjamin_counts.values[::-1], color=colors_penjamin[::-1])
     for i, v in enumerate(penjamin_counts.values[::-1]):
-        axes[0].text(v + 150, i, f"{v:,} ({v/len(df_visits):.1%})", va="center", fontsize=8.5)
+        v_id = f"{int(v):,}".replace(",", ".")
+        pct_id = f"{v / len(df_visits) * 100:.1f}%".replace(".", ",")
+        axes[0].text(v + 150, i, f"{v_id} ({pct_id})", va="center", fontsize=8.5)
     axes[0].set_title("Komposisi Penjamin Pembayaran Rawat Jalan\nMayoritas Terdistribusi Mandiri (PRIBADI) & BPJS")
     axes[0].set_xlabel("Jumlah Registrasi Pasien")
     axes[0].set_xlim(0, max(penjamin_counts.values) * 1.25)
@@ -246,18 +251,21 @@ def fig5_forecast_vs_actual(df_test: pd.DataFrame, eval_metrics: dict, out_path:
     m_nv = pm.get("Seasonal Naive", {})
     best_name = eval_metrics.get("best_model_total_h7", "Negative Binomial GLM")
 
+    def _id3(val: float) -> str:
+        return f"{val:.3f}".replace(".", ",")
+
     ax.plot(df_t["date"], df_t[actual_col], label="Aktual Riil", color="black", linewidth=1.8, alpha=0.9)
     ax.plot(
         df_t["date"],
         df_t[nb_col],
-        label=f"Negative Binomial GLM — MAE: {m_nb.get('MAE', 0):.2f} | RMSE: {m_nb.get('RMSE', 0):.2f}",
+        label=f"Negative Binomial GLM — MAE: {_id3(m_nb.get('MAE', 0))} | RMSE: {_id3(m_nb.get('RMSE', 0))}",
         color=COLORS["danger"],
         linewidth=2.0,
     )
     ax.plot(
         df_t["date"],
         df_t[hgb_col],
-        label=f"HistGradientBoosting (L1) — MAE: {m_hgb.get('MAE', 0):.2f} | RMSE: {m_hgb.get('RMSE', 0):.2f}",
+        label=f"HistGradientBoosting (L1) — MAE: {_id3(m_hgb.get('MAE', 0))} | RMSE: {_id3(m_hgb.get('RMSE', 0))}",
         color=COLORS["primary"],
         linestyle="--",
         linewidth=1.5,
@@ -266,7 +274,7 @@ def fig5_forecast_vs_actual(df_test: pd.DataFrame, eval_metrics: dict, out_path:
     ax.plot(
         df_t["date"],
         df_t[naive_col],
-        label=f"Baseline Seasonal Naive (7H) — MAE: {m_nv.get('MAE', 0):.2f} | RMSE: {m_nv.get('RMSE', 0):.2f}",
+        label=f"Baseline Seasonal Naive (7H) — MAE: {_id3(m_nv.get('MAE', 0))} | RMSE: {_id3(m_nv.get('RMSE', 0))}",
         color=COLORS["gray"],
         linestyle=":",
         linewidth=1.2,
@@ -314,16 +322,17 @@ def fig6_model_metrics_comparison(eval_metrics: dict, out_path: Path):
     axes[0].bar(x + width/2, rmse_vals, width, label="RMSE (Simpangan Kuadrat)", color=COLORS["navy"])
     axes[0].set_title(
         f"Perbandingan Galat Mutlak (MAE) dan Galat Kuadrat (RMSE)\n"
-        f"Terbaik: {best_name} (MAE: {best_metrics.get('MAE', 0):.3f} | RMSE: {best_metrics.get('RMSE', 0):.3f})"
+        f"Terbaik: {best_name} (MAE: {best_metrics.get('MAE', 0):.3f} | RMSE: {best_metrics.get('RMSE', 0):.3f})".replace(".", ",")
     )
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(labels, rotation=12, ha="right")
     axes[0].set_ylabel("Nilai Galat (Pasien / Hari)")
+    axes[0].set_ylim(0, max(rmse_vals) * 1.15)
     axes[0].legend(loc="upper right")
 
     for i in range(len(labels)):
-        axes[0].text(x[i] - width/2, mae_vals[i] + 0.15, f"{mae_vals[i]:.2f}", ha="center", fontsize=8)
-        axes[0].text(x[i] + width/2, rmse_vals[i] + 0.15, f"{rmse_vals[i]:.2f}", ha="center", fontsize=8)
+        axes[0].text(x[i] - width/2, mae_vals[i] + 0.15, f"{mae_vals[i]:.3f}".replace(".", ","), ha="center", fontsize=8)
+        axes[0].text(x[i] + width/2, rmse_vals[i] + 0.15, f"{rmse_vals[i]:.3f}".replace(".", ","), ha="center", fontsize=8)
 
     # Subplot B: Persentase Kesalahan Relatif (WAPE %)
     ax2 = axes[1]
@@ -336,7 +345,9 @@ def fig6_model_metrics_comparison(eval_metrics: dict, out_path: Path):
     ax2.set_ylim(0, max(wape_vals) * 1.25)
 
     for i, wv in enumerate(wape_vals):
-        ax2.text(x[i], wv + 0.5, f"{wv:.2f}%\n(Bias {bias_vals[i]:+.2f})", ha="center", fontsize=8.5, fontweight="bold")
+        w_txt = f"{wv:.2f}%".replace(".", ",")
+        b_txt = f"{bias_vals[i]:+.2f}".replace(".", ",")
+        ax2.text(x[i], wv + 0.5, f"{w_txt}\n(Bias {b_txt})", ha="center", fontsize=8.5, fontweight="bold")
 
     plt.tight_layout()
     plt.savefig(out_path, dpi=300)
@@ -355,26 +366,33 @@ def fig7_feature_importance(eval_metrics: dict, model_meta: dict, out_path: Path
     f_vals = [v["mean_mae_increase"] for _, v in top_features][::-1]
 
     f_labels_map = {
-        "day_of_week": "Hari dalam Pekan (Jadwal Dokter)",
+        "day_of_week": "Hari dalam Seminggu (Jadwal Dokter)",
+        "month": "Bulan Berjalan (Musiman Tahunan)",
+        "is_weekend": "Penanda Akhir Pekan (Sabtu–Minggu)",
+        "is_holiday": "Tanggal Merah & Cuti Bersama",
+        "is_ramadan": "Periode Bulan Puasa Ramadan",
+        "is_eid_period": "Masa Libur & Arus Idulfitri",
         "lag_7": "Kunjungan 7 Hari Lalu",
+        "lag_14": "Kunjungan 14 Hari Lalu",
         "lag_21": "Kunjungan 21 Hari Lalu",
         "lag_28": "Kunjungan 28 Hari Lalu",
-        "is_holiday": "Hari Libur Nasional",
-        "is_ramadan": "Bulan Puasa Ramadan",
-        "lag_14": "Kunjungan 14 Hari Lalu",
+        "rolling_mean_7d": "Rata-Rata Kunjungan 7 Hari Lalu",
+        "rolling_mean_28d": "Rata-Rata Kunjungan 28 Hari Lalu",
+        "ewma_dow_4w": "Rata-Rata Hari Sama (4 Minggu)",
+        "ratio_ewma_dow_to_rm28": "Rasio Kepadatan Hari vs Bulanan",
         "days_from_last_holiday": "Jarak Pasca Libur",
-        "rolling_mean_7d": "Rata-rata Bergerak 7-Hari",
-        "rolling_std_7d": "Variasi Kunjungan 7-Hari",
-        "is_weekend": "Indikator Akhir Pekan",
+        "rolling_std_7d": "Variasi Kunjungan 7 Hari",
     }
     clean_labels = [f_labels_map.get(fn, fn) for fn in f_names]
 
     axes[0].barh(clean_labels, f_vals, color=COLORS["teal"])
-    axes[0].set_title("Permutation Importance (Model Pohon HistGB)\nHari dalam Pekan Mendominasi Pembentukan Pola Kunjungan")
-    axes[0].set_xlabel("Kenaikan Galat MAE saat Fitur Diacak (Pasien/Hari)")
+    axes[0].set_xlim(0, max(f_vals) * 1.22 if f_vals and max(f_vals) > 0 else 1.0)
+    axes[0].set_title("Pengaruh Faktor Penentu (Model Pohon HistGB)\nHari dalam Seminggu Mendominasi Pola Kunjungan")
+    axes[0].set_xlabel("Kenaikan Galat MAE saat Faktor Diacak (Pasien/Hari)")
 
     for i, v in enumerate(f_vals):
-        axes[0].text(v + 0.02, i, f"+{v:.2f}", va="center", fontsize=8.5)
+        v_str = f"{v:+.4f}".replace(".", ",")
+        axes[0].text(v + 0.015, i, v_str, va="center", fontsize=8.5)
 
     # Subplot B: Galat MAE per Hari dalam Pekan (Senin - Minggu)
     dow_dict = eval_metrics.get("day_of_week_metrics", {})
@@ -388,7 +406,7 @@ def fig7_feature_importance(eval_metrics: dict, model_meta: dict, out_path: Path
     axes[1].set_ylim(0, max(day_maes) * 1.25 if day_maes else 10)
 
     for i, v in enumerate(day_maes):
-        axes[1].text(i, v + 0.15, f"{v:.2f}", ha="center", fontsize=8.5, fontweight="bold")
+        axes[1].text(i, v + 0.15, f"{v:.2f}".replace(".", ","), ha="center", fontsize=8.5, fontweight="bold")
 
     plt.tight_layout()
     plt.savefig(out_path, dpi=300)
@@ -488,7 +506,7 @@ def main():
             {
                 "file": "06_faktor_berpengaruh_feature_importance.png",
                 "title": "Faktor-Faktor Paling Berpengaruh terhadap Kunjungan",
-                "key_insight": "Jadwal mingguan dokter (day_of_week), riwayat kunjungan minggu lalu (lag_7), serta penanda libur & Ramadan menjadi penentu utama akurasi prediksi.",
+                "key_insight": "Jadwal mingguan dokter (hari dalam seminggu), riwayat kunjungan minggu lalu, serta penanda libur dan Ramadan menjadi penentu utama akurasi prediksi.",
             },
         ],
     }

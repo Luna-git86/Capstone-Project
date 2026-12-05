@@ -15,11 +15,21 @@ export const Tab2PreprocessingData: React.FC<Tab2Props> = ({ data, viewStep, liv
 
   if (!data || viewStep < 1) {
     return (
-      <div className="tvlk-card rounded-2xl p-6 text-center space-y-2">
-        <p className="text-sm font-extrabold text-[#18201c]">Tab 2 Belum Dimulai</p>
-        <p className="text-xs text-[#6b7770]">
-          Klik tombol hijau <strong className="text-[#0f5c43]">Mulai Pembersihan Data (1/3)</strong> di kanan atas untuk menghapus nama pasien, mengacak No. RM (hash+salt), serta merapikan label IGD &amp; &quot;-&quot;.
-        </p>
+      <div className="tvlk-card rounded-2xl p-5 space-y-4">
+        <PanduanPengujiBox
+          whatHappens="Menghapus nama pasien, menyamarkan No. RM dengan sandi satu arah (SHA-256 + kunci rahasia), menyatukan label IGD, merapikan penjamin '-', dan membentuk rekap harian 1.277 hari."
+          stepsToCheck={[
+            'Klik tombol hijau "Mulai Pembersihan Data (1/3)" di kanan atas untuk menjalankan 9 tahap pembersihan.',
+            'Periksa 4 kartu ringkasan (1.277 hari utuh, 0 ganda, 20.284 RM tersamarkan, kisaran 8–80 dengan rata-rata 30,57 pasien/hari).',
+            'Lanjutkan ke Langkah 2.2 dan 2.3 untuk memeriksa contoh data bersih, porsi 7 unit, dan pembagian waktu uji.',
+          ]}
+        />
+        <div className="rounded-2xl bg-[#f6f8f7] border border-dashed border-[#dce7e0] p-5 text-center space-y-1.5">
+          <p className="text-sm font-extrabold text-[#18201c]">Tab 2 Siap Dimulai</p>
+          <p className="text-xs text-[#6b7770]">
+            Klik tombol hijau <strong className="text-[#0f5c43]">Mulai Pembersihan Data (1/3)</strong> di kanan atas untuk memulai pembersihan dan penyamaran identitas pasien.
+          </p>
+        </div>
       </div>
     );
   }
@@ -66,9 +76,9 @@ export const Tab2PreprocessingData: React.FC<Tab2Props> = ({ data, viewStep, liv
         <PanduanPengujiBox
           whatHappens="Menghapus nama pasien, menyamarkan No. RM dengan hash+salt, menyatukan IGD, mengubah '-' menjadi TIDAK TERCATAT, dan merekap per hari."
           stepsToCheck={[
-            'Cek 4 kartu di bawah: 1.277 hari utuh (0 bolong), 0 data ganda, 20.284 No. RM unik ter-hash+salt, kisaran 8–80 pasien/hari.',
+            'Cek 4 kartu di bawah: 1.277 hari utuh (0 bolong), 0 data ganda, 20.284 No. RM unik ter-hash+salt, kisaran 8–80 (rata-rata 30,57 pasien/hari).',
             'Cek tabel 9 Tahap Pembersihan & tabel Audit Sebelum vs Sesudah untuk memastikan tidak ada data pribadi yang lolos.',
-            'Klik "Lihat Hasil Data Bersih →" di kanan atas.',
+            'Klik "Lihat Hasil Data Bersih" di kanan atas.',
           ]}
         />
 
@@ -109,7 +119,7 @@ export const Tab2PreprocessingData: React.FC<Tab2Props> = ({ data, viewStep, liv
               {stage2.minDaily} – {stage2.maxDaily}
             </p>
             <p className="text-[11px] text-[#6b7770] mt-0.5">
-              Rata-rata {formatNumId(stage2.meanDaily, 1)} pasien/hari
+              Rata-rata {formatNumId(stage2.meanDaily, 2)} pasien/hari
             </p>
           </div>
         </div>
@@ -117,7 +127,7 @@ export const Tab2PreprocessingData: React.FC<Tab2Props> = ({ data, viewStep, liv
         <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
           <div className="bg-[#f6f8f7] px-3.5 py-2.5 border-b border-[#dce7e0] flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-extrabold text-[#18201c]">
-              Log 9 Tahapan Pembersihan &amp; Preprocessing Data (Hasil Eksekusi 02_preprocessing.py)
+              Log 9 Tahapan Pembersihan &amp; Preprocessing Data
             </span>
             <span className="text-[11px] font-bold text-[#0f5c43]">
               {formatNumId(stage2.outlierDaysFlagged)} hari lonjakan IQR ditandai tanpa dihapus
@@ -197,12 +207,16 @@ export const Tab2PreprocessingData: React.FC<Tab2Props> = ({ data, viewStep, liv
             stepsToCheck={[
               'Cek tabel 8 baris pertama: kolom Pasien sudah hilang, No. RM menjadi kode acak (hash), IGD menjadi UNIT IGD, dan "-" menjadi TIDAK TERCATAT.',
               'Cek tabel Rekap Harian Bersih di bawahnya: hanya berisi tanggal dan jumlah pasien per hari.',
-              'Klik "Lihat Porsi Unit & Waktu Uji →" di kanan atas.',
+              'Klik "Lihat Porsi Unit & Waktu Uji" di kanan atas.',
             ]}
           />
 
           {sampleAnonymizedRows.length > 0 && (
-            <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-semibold text-[#3c4641] px-1">
+                Total {formatNumId(stage2.uniqueDoctorsAnonymized || 29)} kode dokter anonim terbentuk (DOKTER_01 s.d. DOKTER_{String(stage2.uniqueDoctorsAnonymized || 29).padStart(2, '0')}); di bawah ini contoh 8 baris kunjungan.
+              </p>
+              <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
               <div className="bg-[#f6f8f7] px-3.5 py-2.5 border-b border-[#dce7e0] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-extrabold text-[#18201c]">
                   Tabel Contoh Data Setelah Dibersihkan &amp; Disamarkan (8 Baris Tahap Antara)
@@ -241,6 +255,7 @@ export const Tab2PreprocessingData: React.FC<Tab2Props> = ({ data, viewStep, liv
                   ))}
                 </tbody>
               </table>
+            </div>
             </div>
           )}
 
@@ -312,16 +327,16 @@ export const Tab2PreprocessingData: React.FC<Tab2Props> = ({ data, viewStep, liv
             stepsToCheck={[
               'Uji dropdown "Tampilkan Semua 7 Unit": pilih satu unit lalu kembalikan ke semua unit untuk memastikan saringan bekerja.',
               'Pastikan 4 unit utama menampung 98,44% beban RS, lalu cek tabel pembagian waktu hingga Uji Jan–Jun 2026 (181 hari).',
-              'Klik "Lanjut ke Tab 3 →" di kanan atas.',
+              'Klik "Lanjut ke Tab 3" di kanan atas.',
             ]}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="px-3 py-1 rounded-full bg-[#edf8f2] text-[#0f5c43] font-bold border border-[#ace2c5]">
-                4 Unit Utama: {stage2.primaryUnitsSharePct}% beban RS
+                4 Unit Utama: {formatNumId(stage2.primaryUnitsSharePct, 2)}% beban RS
               </span>
               <span className="px-3 py-1 rounded-full bg-[#f6f8f7] text-[#515c56] font-bold border border-[#dce7e0]">
-                3 Unit Jarang: {stage2.rareUnitsSharePct}%
+                3 Unit Jarang: {formatNumId(stage2.rareUnitsSharePct, 2)}%
               </span>
             </div>
             <select
@@ -364,7 +379,7 @@ export const Tab2PreprocessingData: React.FC<Tab2Props> = ({ data, viewStep, liv
                       {formatNumId(u.zero_days_pct ?? 0, 1)}%
                     </td>
                     <td className="py-2.5 px-3 text-right font-extrabold text-[#186b46] tabular-nums">
-                      {u.share_pct}%
+                      {formatNumId(u.share_pct, 2)}%
                     </td>
                   </tr>
                 ))}

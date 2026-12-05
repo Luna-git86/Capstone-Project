@@ -10,14 +10,36 @@ interface Tab1Props {
   liveNotes: Record<string, string>;
 }
 
+function formatFriendlyDtype(rawDtype: string): string {
+  const lower = String(rawDtype || '').toLowerCase();
+  if (lower.includes('date') || lower.includes('time')) return 'Tanggal';
+  if (lower.includes('int') || lower.includes('float') || lower.includes('num')) return 'Angka';
+  return 'Teks';
+}
+
+function extractYearShort(fileName: string): string {
+  const match = String(fileName || '').match(/(20\d{2})/);
+  return match ? match[1] : fileName;
+}
+
 export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNotes }) => {
   if (!data || viewStep < 1) {
     return (
-      <div className="tvlk-card rounded-2xl p-6 text-center space-y-2">
-        <p className="text-sm font-extrabold text-[#18201c]">Tab 1 Belum Dimulai</p>
-        <p className="text-xs text-[#6b7770]">
-          Klik tombol hijau <strong className="text-[#0f5c43]">Muat Data Mentah (1/2)</strong> di kanan atas untuk memuat 4 file Excel mentah RSIA apa adanya.
-        </p>
+      <div className="tvlk-card rounded-2xl p-5 space-y-4">
+        <PanduanPengujiBox
+          whatHappens="Memuat 4 berkas Excel mentah kunjungan SIMRS RSIA (Jan 2023 – Jun 2026) apa adanya sebelum dibersihkan."
+          stepsToCheck={[
+            'Klik tombol hijau "Muat Data Mentah (1/2)" di kanan atas untuk memulai pengujian Tab 1.',
+            'Periksa status muat 4 berkas Excel (total 39.042 baris, 9 kolom asli, 0 tanggal rusak/kosong).',
+            'Lanjutkan ke Langkah 1.2 untuk memeriksa isi data mentah asli sebelum dibersihkan di Tab 2.',
+          ]}
+        />
+        <div className="rounded-2xl bg-[#f6f8f7] border border-dashed border-[#dce7e0] p-5 text-center space-y-1.5">
+          <p className="text-sm font-extrabold text-[#18201c]">Tab 1 Siap Dimulai</p>
+          <p className="text-xs text-[#6b7770]">
+            Klik tombol hijau <strong className="text-[#0f5c43]">Muat Data Mentah (1/2)</strong> di kanan atas untuk memuat 4 file Excel mentah RSIA apa adanya.
+          </p>
+        </div>
       </div>
     );
   }
@@ -45,6 +67,10 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
   const penjaminDist = Array.isArray(data.penjaminDistribution) ? data.penjaminDistribution : [];
   const visitTypeDist = Array.isArray(data.visitTypeDistribution) ? data.visitTypeDistribution : [];
   const totalNullCells = rawColumns.reduce((acc, col) => acc + (col.nullCount || 0), 0);
+  const totalNatDates = files.reduce((acc, f) => acc + (f.natDates || 0), 0);
+  const igdPlainCount = rawPoliDist.find((p) => p.poliklinik === 'IGD')?.count ?? 3572;
+  const unitIgdCount = rawPoliDist.find((p) => p.poliklinik === 'Unit IGD')?.count ?? 8692;
+  const dashPenjaminCount = penjaminDist.find((p) => p.penjamin === '-')?.count ?? 346;
 
   return (
     <div className="space-y-4">
@@ -61,8 +87,8 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
           whatHappens="Memastikan keempat file Excel mentah terbaca utuh tanpa preprocessing apa pun."
           stepsToCheck={[
             'Cek 4 kartu di bawah: Status Load = BERHASIL (4/4 file), Data = 39.042 baris, Struktur = 9 kolom, dan Preprocessing = Belum Dilakukan.',
-            'Cek tabel 4 file Excel di bawahnya: pastikan semua berstatus "Berhasil Dimuat" dan 0 tanggal kosong.',
-            'Klik "Lihat Struktur & Sampel Mentah →" di kanan atas untuk melihat isi datanya.',
+            'Cek tabel 4 file Excel di bawahnya: pastikan semua berstatus "Berhasil Dimuat" dan 0 tanggal kosong/rusak.',
+            'Klik "Lihat Struktur & Sampel Mentah" di kanan atas untuk melihat isi datanya.',
           ]}
         />
 
@@ -113,7 +139,7 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
           <div className="bg-[#f6f8f7] px-3.5 py-2.5 border-b border-[#dce7e0] flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-extrabold text-[#18201c] flex items-center gap-1.5">
               <Database className="w-4 h-4 text-[#0f5c43]" />
-              <span>Tabel Status Muat 4 Berkas Excel Mentah SIMRS (Hasil Load Data)</span>
+              <span>Tabel Status Muat 4 Berkas Excel Mentah SIMRS</span>
             </span>
             <span className="text-[11px] font-bold text-[#0f5c43]">
               Total berhasil dimuat: {formatNumId(loadSum.totalRowsLoaded)} baris mentah
@@ -128,7 +154,7 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
                 <th className="py-2.5 px-3 text-center">Kolom Asli</th>
                 <th className="py-2.5 px-3 text-right">Ukuran File</th>
                 <th className="py-2.5 px-3">Rentang Tanggal Asli</th>
-                <th className="py-2.5 px-3 text-right">Tanggal Kosong (NaT)</th>
+                <th className="py-2.5 px-3 text-right">Tanggal Kosong / Rusak</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#eef1ef]">
@@ -168,7 +194,7 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
                 <td className="py-2 px-3 tabular-nums">
                   {loadSum.dateStart} s.d. {loadSum.dateEnd}
                 </td>
-                <td className="py-2 px-3 text-right tabular-nums">0 NaT</td>
+                <td className="py-2 px-3 text-right tabular-nums">{formatNumId(totalNatDates)} kosong</td>
               </tr>
             </tfoot>
           </table>
@@ -188,8 +214,8 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
             whatHappens="Menampilkan isi mentah apa adanya (belum hapus nama, belum hash/salt No. RM, dan label belum diseragamkan)."
             stepsToCheck={[
               'Cek tabel 9 Kolom Asli dan Tabel Contoh 8 Baris Mentah: kolom No. RM, Pasien, Dokter, Poliklinik, dan Penjamin masih asli dari Excel.',
-              'Perhatikan di bagian bawah: "IGD" (3.572) & "Unit IGD" (8.692) masih terpisah, dan penjamin "-" (346 baris) masih utuh.',
-              'Klik "Lanjut ke Tab 2 →" di kanan atas untuk mulai membersihkan data.',
+              `Perhatikan di bagian bawah: "IGD" (${formatNumId(igdPlainCount)}) & "Unit IGD" (${formatNumId(unitIgdCount)}) masih terpisah, dan penjamin "-" (${formatNumId(dashPenjaminCount)} baris) masih utuh.`,
+              'Klik "Lanjut ke Tab 2" di kanan atas untuk mulai membersihkan data.',
             ]}
           />
 
@@ -197,7 +223,7 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
             <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
               <div className="bg-[#f6f8f7] px-3.5 py-2.5 border-b border-[#dce7e0] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-extrabold text-[#18201c]">
-                  Struktur 9 Kolom Asli Dataset Mentah SIMRS (Belum Dihapus / Belum Diubah)
+                  Struktur 9 Kolom Asli Dataset Mentah SIMRS
                 </span>
                 <span className="text-[11px] font-bold text-[#6b7770]">
                   Seluruh 9 kolom Excel masih utuh tersimpan di data mentah
@@ -208,8 +234,8 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
                   <tr className="bg-white border-b border-[#eef1ef] text-[#515c56] font-bold">
                     <th className="py-2 px-3 text-center">No</th>
                     <th className="py-2 px-3">Nama Kolom Asli Excel</th>
-                    <th className="py-2 px-3">Tipe Data Terbaca</th>
-                    <th className="py-2 px-3 text-right">Nilai Kosong (NaN)</th>
+                    <th className="py-2 px-3">Jenis Isi Kolom</th>
+                    <th className="py-2 px-3 text-right">Sel Kosong</th>
                     <th className="py-2 px-3">Kondisi Mentah Saat Ini</th>
                     <th className="py-2 px-3">Status Tahap 1</th>
                   </tr>
@@ -219,7 +245,9 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
                     <tr key={col.name} className="hover:bg-[#edf8f2]/40">
                       <td className="py-2 px-3 text-center font-bold text-[#0f5c43] tabular-nums">{idx + 1}</td>
                       <td className="py-2 px-3 font-extrabold text-[#18201c] whitespace-nowrap">{col.name}</td>
-                      <td className="py-2 px-3 font-mono text-[11px] text-[#6b7770] whitespace-nowrap">{col.dtype}</td>
+                      <td className="py-2 px-3 font-semibold text-[#3c4641] whitespace-nowrap">
+                        {formatFriendlyDtype(col.dtype)}
+                      </td>
                       <td className="py-2 px-3 text-right tabular-nums text-[#3c4641] whitespace-nowrap">
                         {formatNumId(col.nullCount)}
                       </td>
@@ -246,54 +274,66 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
                   100% isi mentah asli Excel • Belum dihapus, belum di-hash/salt, &quot;IGD&quot; &amp; &quot;-&quot; belum diubah
                 </span>
               </div>
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-[11px] table-fixed">
                 <thead>
                   <tr className="bg-white border-b border-[#eef1ef] text-[#515c56] font-bold">
-                    <th className="py-2 px-3">Sumber Berkas</th>
-                    <th className="py-2 px-3">No. Rawat</th>
-                    <th className="py-2 px-3">Tgl Reg</th>
-                    <th className="py-2 px-3">Jam</th>
-                    <th className="py-2 px-3">No. RM</th>
-                    <th className="py-2 px-3">Pasien</th>
-                    <th className="py-2 px-3">Poliklinik</th>
-                    <th className="py-2 px-3">Dokter</th>
-                    <th className="py-2 px-3">Penjamin</th>
-                    <th className="py-2 px-3">Jns Kunjungan</th>
+                    <th className="py-2 px-1.5 w-[5%]">Berkas</th>
+                    <th className="py-2 px-1.5 w-[13%]">No. Rawat</th>
+                    <th className="py-2 px-1.5 w-[9%]">Tgl Reg</th>
+                    <th className="py-2 px-1.5 w-[7%]">Jam</th>
+                    <th className="py-2 px-1.5 w-[7%]">No. RM</th>
+                    <th className="py-2 px-1.5 w-[15%]">Pasien</th>
+                    <th className="py-2 px-1.5 w-[13%]">Poliklinik</th>
+                    <th className="py-2 px-1.5 w-[14%]">Dokter</th>
+                    <th className="py-2 px-1.5 w-[9%]">Penjamin</th>
+                    <th className="py-2 px-1.5 w-[8%]">Jns Kunjungan</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eef1ef]">
                   {sampleRawRows.map((row, idx) => (
-                    <tr key={`${row.sumberBerkas}-${row.tglReg}-${row.jam}-${idx}`} className="hover:bg-[#fff6f1]/40">
-                      <td className="py-2 px-3 text-[#6b7770] whitespace-nowrap">{row.sumberBerkas}</td>
-                      <td className="py-2 px-3 tabular-nums text-[#3c4641] whitespace-nowrap">{row.noRawatRaw}</td>
-                      <td className="py-2 px-3 font-semibold tabular-nums whitespace-nowrap">{row.tglReg}</td>
-                      <td className="py-2 px-3 tabular-nums whitespace-nowrap">{row.jam}</td>
-                      <td className="py-2 px-3 font-mono tabular-nums text-[#18201c] whitespace-nowrap">{row.noRmRaw}</td>
-                      <td className="py-2 px-3 font-semibold text-[#18201c] whitespace-nowrap">{row.pasienRaw}</td>
-                      <td className="py-2 px-3 font-bold whitespace-nowrap">
+                    <tr key={`${row.sumberBerkas}-${row.tglReg}-${row.jam}-${idx}`} className="hover:bg-[#fff6f1]/40 align-top">
+                      <td className="py-1.5 px-1.5 text-[#6b7770] font-semibold tabular-nums">
+                        {extractYearShort(row.sumberBerkas)}
+                      </td>
+                      <td className="py-1.5 px-1.5 tabular-nums text-[#3c4641] break-all leading-tight">
+                        {row.noRawatRaw}
+                      </td>
+                      <td className="py-1.5 px-1.5 font-semibold tabular-nums whitespace-nowrap">
+                        {row.tglReg}
+                      </td>
+                      <td className="py-1.5 px-1.5 tabular-nums whitespace-nowrap">{row.jam}</td>
+                      <td className="py-1.5 px-1.5 font-mono tabular-nums text-[#18201c] break-all">
+                        {row.noRmRaw}
+                      </td>
+                      <td className="py-1.5 px-1.5 font-semibold text-[#18201c] break-words leading-tight">
+                        {row.pasienRaw}
+                      </td>
+                      <td className="py-1.5 px-1.5 font-bold leading-tight break-words">
                         <span
                           className={
                             row.poliklinikRaw === 'IGD' || row.poliklinikRaw === 'Unit IGD'
-                              ? 'px-2 py-0.5 rounded-full bg-[#fff6f1] text-[#d95d28] border border-[#ffd0b5] text-[11px]'
+                              ? 'inline-block px-1.5 py-0.5 rounded-full bg-[#fff6f1] text-[#d95d28] border border-[#ffd0b5] text-[10px]'
                               : 'text-[#18201c]'
                           }
                         >
                           {row.poliklinikRaw}
                         </span>
                       </td>
-                      <td className="py-2 px-3 text-[#3c4641] whitespace-nowrap">{row.dokterRaw}</td>
-                      <td className="py-2 px-3 font-semibold whitespace-nowrap">
+                      <td className="py-1.5 px-1.5 text-[#3c4641] break-words leading-tight">
+                        {row.dokterRaw}
+                      </td>
+                      <td className="py-1.5 px-1.5 font-semibold break-words leading-tight">
                         <span
                           className={
                             row.penjaminRaw === '-'
-                              ? 'px-2 py-0.5 rounded-full bg-[#fff6f1] text-[#d95d28] border border-[#ffd0b5] text-[11px]'
+                              ? 'inline-block px-1.5 py-0.5 rounded-full bg-[#fff6f1] text-[#d95d28] border border-[#ffd0b5] text-[10px]'
                               : 'text-[#3c4641]'
                           }
                         >
                           {row.penjaminRaw}
                         </span>
                       </td>
-                      <td className="py-2 px-3 whitespace-nowrap">{row.jenisKunjungan}</td>
+                      <td className="py-1.5 px-1.5 text-[#3c4641] whitespace-nowrap">{row.jenisKunjungan}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -305,7 +345,7 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
             {rawPoliDist.length > 0 && (
               <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
                 <div className="bg-[#f6f8f7] px-3.5 py-2.5 border-b border-[#dce7e0] text-xs font-extrabold text-[#18201c]">
-                  Poliklinik Mentah ({rawPoliDist.length} Label — IGD &amp; Unit IGD Masih Terpisah)
+                  Poliklinik Mentah ({rawPoliDist.length} Label: IGD {formatNumId(igdPlainCount)} &amp; Unit IGD {formatNumId(unitIgdCount)} Masih Terpisah)
                 </div>
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -331,7 +371,9 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
                           <td className="py-2 px-3 text-right font-extrabold text-[#0f5c43] tabular-nums">
                             {formatNumId(pl.count)}
                           </td>
-                          <td className="py-2 px-3 text-right text-[#3c4641] tabular-nums">{pl.sharePct}%</td>
+                          <td className="py-2 px-3 text-right text-[#3c4641] tabular-nums">
+                            {formatNumId(pl.sharePct, 2)}%
+                          </td>
                         </tr>
                       );
                     })}
@@ -343,7 +385,7 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
                 <div className="bg-[#f6f8f7] px-3.5 py-2.5 border-b border-[#dce7e0] text-xs font-extrabold text-[#18201c]">
-                  Penjamin Mentah (Nilai &quot;-&quot; Masih Asli)
+                  Penjamin Mentah (Nilai &apos;-&apos; Sebanyak {formatNumId(dashPenjaminCount)} Masih Asli)
                 </div>
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -367,7 +409,9 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
                         <td className="py-2 px-3 text-right font-extrabold text-[#0f5c43] tabular-nums">
                           {formatNumId(pj.count)}
                         </td>
-                        <td className="py-2 px-3 text-right text-[#3c4641] tabular-nums">{pj.sharePct}%</td>
+                        <td className="py-2 px-3 text-right text-[#3c4641] tabular-nums">
+                          {formatNumId(pj.sharePct, 2)}%
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -376,7 +420,7 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
 
               <div className="overflow-x-auto rounded-2xl border border-[#dce7e0]">
                 <div className="bg-[#f6f8f7] px-3.5 py-2.5 border-b border-[#dce7e0] text-xs font-extrabold text-[#18201c]">
-                  Jenis Kunjungan Mentah
+                  Jenis Kunjungan Mentah (Lama / Baru)
                 </div>
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -393,7 +437,9 @@ export const Tab1MuatDataMentah: React.FC<Tab1Props> = ({ data, viewStep, liveNo
                         <td className="py-2 px-3 text-right font-extrabold text-[#0f5c43] tabular-nums">
                           {formatNumId(vt.count)}
                         </td>
-                        <td className="py-2 px-3 text-right text-[#3c4641] tabular-nums">{vt.sharePct}%</td>
+                        <td className="py-2 px-3 text-right text-[#3c4641] tabular-nums">
+                          {formatNumId(vt.sharePct, 2)}%
+                        </td>
                       </tr>
                     ))}
                   </tbody>
