@@ -477,18 +477,18 @@ export default function TambahTugas() {
       : 'Penugasan Staf Lapangan';
 
   return (
-    <div className="min-h-screen bg-clinical-bg pb-28 md:pb-12">
-      {/* Top Banner */}
-      <div className="bg-clinical-surface border-b border-clinical-border px-4 py-5 md:py-6 sm:px-6 shadow-xs">
-        <div className="max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-brand-deep text-xs font-bold uppercase tracking-wider mb-2">
+    <div className="rsia-page">
+      {/* Header Halaman */}
+      <div className="rsia-page-header">
+        <div>
+          <p className="rsia-eyebrow flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" />
-            <span>Wewenang Penugasan ({userRole})</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-clinical-ink tracking-tight">
+            <span>Wewenang Penugasan • {userRole}</span>
+          </p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-clinical-ink tracking-tight mt-0.5">
             {pageTitle}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-relaxed">
             {sourceTicketId
               ? `Anda sedang menugaskan staf untuk menangani laporan / tiket #T-${String(sourceTicketId).padStart(3, '0')}.`
               : 'Delegasikan instruksi operasional, target batas waktu, dan tunjuk pelaksana lapangan.'}
@@ -496,7 +496,8 @@ export default function TambahTugas() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+      <div className="rsia-grid">
+        <div className="lg:col-span-8 space-y-5">
         {/* Banner Jika Berasal dari Tiket Induk / Laporan */}
         {sourceTicketId && (
           <div className="p-5 bg-blue-50/70 border border-brand-mint/40 rounded-3xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
@@ -1014,11 +1015,11 @@ export default function TambahTugas() {
 
           {/* Sticky Submit Bar di Mobile */}
           <div className="fixed bottom-16 left-0 right-0 z-30 p-4 bg-clinical-surface/95 backdrop-blur-md border-t border-clinical-border md:static md:p-0 md:bg-transparent md:border-0">
-            <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+            <div className="w-full flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="hidden sm:inline-flex h-12 px-6 rounded-2xl border border-clinical-border bg-white text-clinical-ink font-bold text-sm hover:bg-slate-50 transition"
+                className="hidden sm:inline-flex h-11 px-5 rounded-lg border border-clinical-border bg-white text-clinical-ink font-bold text-sm hover:bg-slate-50 transition items-center"
               >
                 Batal
               </button>
@@ -1026,7 +1027,7 @@ export default function TambahTugas() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 sm:flex-initial h-12 px-8 bg-brand-orange hover:bg-brand-orange/90 active:scale-98 disabled:opacity-50 text-white font-extrabold text-sm rounded-2xl shadow-md shadow-brand-orange/20 transition flex items-center justify-center gap-2"
+                className="flex-1 sm:flex-initial h-11 px-6 bg-brand-orange hover:bg-[#e06934] disabled:opacity-50 text-white font-extrabold text-sm rounded-lg shadow-xs transition flex items-center justify-center gap-2"
               >
                 {submitting ? (
                   <span>Memproses Penugasan...</span>
@@ -1046,6 +1047,57 @@ export default function TambahTugas() {
             </div>
           </div>
         </form>
+        </div>
+
+        {/* KOLOM KANAN (4/12): Ringkasan Live Penugasan & Hierarki */}
+        <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+          <div className="rsia-panel">
+            <div className="rsia-panel-header">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Ringkasan Penugasan
+              </h2>
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-brand-deep border border-blue-200 text-[10px] font-bold uppercase">
+                {userRole}
+              </span>
+            </div>
+            <div className="p-5 space-y-3 text-xs">
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-500">Prioritas</span>
+                <span className="font-bold text-slate-900">{formData.prioritas}</span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-500">Divisi Tujuan</span>
+                <span className="font-bold text-slate-900 text-right truncate max-w-[180px]">
+                  {divisiList.find((d) => String(d.id) === String(formData.divisiId))?.nama ||
+                    (isDirektur ? 'Semua Divisi' : 'Belum dipilih')}
+                </span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-500">Penerima Dipilih</span>
+                <span className="font-bold text-brand-deep tabular-nums">
+                  {formData.pelaksanaIds.length} Orang
+                </span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="text-slate-500">Batas Waktu (SLA)</span>
+                <span className="font-mono font-semibold text-slate-800">
+                  {formData.deadline ? formData.deadline.replace('T', ' ') : 'Belum diisi'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="rsia-panel p-5 space-y-2">
+            <p className="rsia-eyebrow">Aturan Hierarki RSIA</p>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {userRole === 'DIREKTUR'
+                ? 'Direktur menerbitkan arahan strategis kepada Kepala Divisi (Kadiv) yang kemudian didelegasikan ke unit kerja.'
+                : userRole === 'KADIV'
+                ? 'Kepala Divisi menerbitkan tugas/arahan kepada Koordinator di dalam divisinya.'
+                : 'Koordinator menerbitkan penugasan operasional langsung kepada Staf pelaksana di divisinya.'}
+            </p>
+          </div>
+        </aside>
       </div>
     </div>
   );

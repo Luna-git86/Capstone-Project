@@ -67,13 +67,16 @@ export default function Layout() {
 
       {/* Kolom Kanan: Topbar & Konten Utama */}
       <div className="flex flex-col flex-1 min-w-0 w-full h-full overflow-hidden">
-        <Topbar onToggleSidebar={() => setMobileSidebarOpen((prev) => !prev)} />
+        <Topbar
+          onToggleSidebar={() => setMobileSidebarOpen((prev) => !prev)}
+          fullWidth={isAnalyticsTerminal}
+        />
 
         {/* Main Content: Terkunci 100% tanpa scroll vertikal pada desktop di /analisis-kunjungan */}
         <main
           className={
             isAnalyticsTerminal
-              ? 'flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden pb-20 lg:pb-0 lg:h-[calc(100dvh-4.5rem)] lg:overflow-hidden flex flex-col bg-clinical-bg scroll-smooth overscroll-contain'
+              ? 'flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden pb-20 lg:pb-0 lg:h-[calc(100dvh-4rem)] lg:overflow-hidden flex flex-col bg-clinical-bg scroll-smooth overscroll-contain'
               : 'flex-1 overflow-y-auto overflow-x-hidden w-full pb-20 lg:pb-0 bg-clinical-bg scroll-smooth overscroll-contain'
           }
         >

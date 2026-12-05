@@ -265,21 +265,14 @@ export default function AntreanLaporan() {
   ).length;
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto min-h-screen space-y-6 pb-28 md:pb-12">
+    <div className="rsia-page">
       {/* Header Halaman */}
-      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rsia-page-header">
         <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span className="inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-50 text-brand-deep border border-emerald-200 uppercase tracking-wider">
-              Triase & Tindak Lanjut
-            </span>
-            {userDivisiNama && (
-              <span className="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600">
-                Tujuan: {userDivisiNama}
-              </span>
-            )}
-          </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <p className="rsia-eyebrow">
+            Triase &amp; Tindak Lanjut{userDivisiNama ? ` • ${userDivisiNama}` : ''}
+          </p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
             Manajemen Laporan Masuk
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">

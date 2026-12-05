@@ -78,96 +78,94 @@ const DashboardKoordinator: React.FC = () => {
     .slice(0, 5);
 
   return (
-    <div className="p-4 sm:p-6 pb-24 md:pb-6 space-y-5 sm:space-y-6">
+    <div className="rsia-page">
       {/* Header Judul, Info Divisi & Baris Pencarian */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 sm:gap-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-brand-deep border border-emerald-200 text-[11px] font-bold">
-            <span>{userRole}</span>
-            <span>•</span>
-            <span>{userDivisi}</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight leading-snug">
+      <div className="rsia-page-header">
+        <div className="space-y-0.5">
+          <p className="rsia-eyebrow">
+            {userRole} • {userDivisi}
+          </p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
             Ringkasan Dashboard Koordinator
           </h1>
           <p className="text-xs sm:text-sm text-slate-500">
-            Selamat bertugas, <span className="font-semibold text-slate-700">{userName}</span>
+            Selamat bertugas, <span className="font-semibold text-slate-700">{userName}</span> — Pantau laporan masuk dan penugasan staf unit.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 w-full lg:w-auto">
+        <div className="flex items-center gap-2.5 w-full lg:w-auto">
           <input
             type="text"
             placeholder="Cari tugas atau laporan..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 min-w-0 sm:w-64 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-deep"
+            className="flex-1 min-w-0 sm:w-64 h-10 px-3.5 bg-slate-50 border border-clinical-border rounded-lg text-xs sm:text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-deep"
           />
           <Link
             to="/tambah-tugas"
-            className="px-3.5 sm:px-4 py-2.5 bg-brand-deep hover:opacity-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition whitespace-nowrap shrink-0"
+            className="h-10 px-4 inline-flex items-center justify-center bg-brand-deep hover:bg-brand-deeper text-white text-xs sm:text-sm font-bold rounded-lg shadow-xs transition whitespace-nowrap shrink-0"
           >
             + Tambah Tugas
           </Link>
         </div>
       </div>
 
-      {/* Kartu Ringkasan Koordinator (Grid 2x2 di Mobile, 4 Kolom di Desktop) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
-          <p className="text-xs sm:text-sm font-semibold text-slate-500">Total Tugas</p>
-          <div className="mt-2">
-            <p className="text-2xl sm:text-3xl font-extrabold text-slate-800">{daftarTugas.length}</p>
-            <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">Terdaftar di unit</p>
+      {/* Kartu Ringkasan Koordinator (Grid 4 Kolom Sejajar) */}
+      <div className="rsia-kpi-grid-4">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Tugas</p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-slate-900 tabular-nums">{daftarTugas.length}</p>
+            <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">Terdaftar di unit</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
-          <p className="text-xs sm:text-sm font-semibold text-slate-500">Belum Dikerjakan</p>
-          <div className="mt-2">
-            <p className="text-2xl sm:text-3xl font-extrabold text-amber-600">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Belum Dikerjakan</p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-amber-600 tabular-nums">
               {daftarTugas.filter((t) => t.status === 'MENUNGGU_TRIASE').length}
             </p>
-            <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">Menunggu staf mulai</p>
+            <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">Menunggu staf mulai</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
-          <p className="text-xs sm:text-sm font-semibold text-slate-500">Prioritas Tinggi</p>
-          <div className="mt-2">
-            <p className="text-2xl sm:text-3xl font-extrabold text-rose-600">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Prioritas Tinggi</p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-rose-600 tabular-nums">
               {tugasPrioritasTinggi.length}
             </p>
-            <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
-              Mendesak & lewat SLA
+            <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
+              Mendesak &amp; lewat SLA
             </p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
-          <p className="text-xs sm:text-sm font-semibold text-slate-500">Tugas Selesai</p>
-          <div className="mt-2">
-            <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tugas Selesai</p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-[#0f5c43] tabular-nums">
               {daftarTugas.filter((t) => t.status === 'SELESAI').length}
             </p>
-            <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">Tuntas diverifikasi</p>
+            <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">Tuntas diverifikasi</p>
           </div>
         </div>
       </div>
 
-      {/* Grid 2 Kolom Berdampingan: Rangkuman Laporan Masuk (Kiri) & Tugas Terkini (Kanan) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* KIRI (5 Kolom): Tabel Kecil Rangkuman Laporan Masuk */}
-        <div className="lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between gap-2 mb-3">
+      {/* Grid 12 Kolom: Rangkuman Laporan Masuk (5 Kolom) & Tugas Terkini (7 Kolom) */}
+      <div className="rsia-grid">
+        {/* KIRI (5/12): Tabel Kecil Rangkuman Laporan Masuk */}
+        <div className="lg:col-span-5 rsia-panel">
+          <div className="rsia-panel-header">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-800">Laporan Masuk</h2>
-                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">
+                <h2 className="text-sm font-extrabold text-slate-900">Laporan Masuk</h2>
+                <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-800 tabular-nums">
                   {laporanMasuk.filter((l) => l.status === 'MENUNGGU_TRIASE').length} Baru
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Rangkuman keluhan terbaru
               </p>
             </div>
@@ -182,10 +180,10 @@ const DashboardKoordinator: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                  <th className="py-2.5 px-3">ID</th>
-                  <th className="py-2.5 px-3">Keluhan & Lokasi</th>
-                  <th className="py-2.5 px-3">Status</th>
+                <tr className="border-b border-clinical-border bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th className="py-2.5 px-4">ID</th>
+                  <th className="py-2.5 px-4">Keluhan &amp; Lokasi</th>
+                  <th className="py-2.5 px-4">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
@@ -208,16 +206,16 @@ const DashboardKoordinator: React.FC = () => {
                       onClick={() => navigate(`/detail-laporan/${l.id}`)}
                       className="hover:bg-slate-50 cursor-pointer transition"
                     >
-                      <td className="py-2.5 px-3 font-mono font-bold text-brand-deep whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono font-bold text-brand-deep whitespace-nowrap">
                         #L-{String(l.id).padStart(3, '0')}
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td className="py-3 px-4">
                         <p className="font-semibold text-slate-800 line-clamp-1">{l.judul}</p>
                         <p className="text-[11px] text-slate-400 line-clamp-1">
                           {l.lokasi || '-'} • {l.pembuat?.nama || '-'}
                         </p>
                       </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap">
+                      <td className="py-3 px-4 whitespace-nowrap">
                         <span
                           className={`px-2 py-0.5 text-[10px] font-semibold rounded ${
                             l.status === 'MENUNGGU_TRIASE'
@@ -242,18 +240,18 @@ const DashboardKoordinator: React.FC = () => {
           </div>
         </div>
 
-        {/* KANAN (7 Kolom): Tabel Rangkuman Tugas Terkini */}
-        <div className="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between gap-2 mb-3">
+        {/* KANAN (7/12): Tabel Rangkuman Tugas Terkini */}
+        <div className="lg:col-span-7 rsia-panel">
+          <div className="rsia-panel-header">
             <div>
-              <h2 className="text-base font-bold text-slate-800">Tugas Terkini</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-sm font-extrabold text-slate-900">Tugas Terkini</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
                 5 tugas terbaru yang sedang berjalan
               </p>
             </div>
             <Link
               to="/semua-tugas"
-              className="text-xs font-bold text-blue-600 hover:underline whitespace-nowrap"
+              className="text-xs font-bold text-brand-deep hover:underline whitespace-nowrap"
             >
               Semua ({daftarTugas.length}) →
             </Link>

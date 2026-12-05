@@ -83,20 +83,20 @@ export const TaskSubNav: React.FC<TaskSubNavProps> = ({
         </div>
       </div>
 
-      {/* 2. VERSI DESKTOP (>= lg): Kartu Samping Elegan & Informatif */}
-      <aside className="hidden lg:block w-64 flex-shrink-0 space-y-4">
-        <div className="bg-clinical-surface p-4 rounded-3xl border border-clinical-border shadow-xs space-y-3">
-          <div className="px-2 py-1 flex items-center justify-between border-b border-clinical-border/60">
-            <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+      {/* 2. VERSI DESKTOP (>= lg): Kartu Samping Sejajar Grid 3/12 Kolom */}
+      <aside className="hidden lg:block w-full space-y-4">
+        <div className="rsia-panel">
+          <div className="rsia-panel-header py-3">
+            <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
               Kategori Tugas
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand-deep bg-blue-50 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand-deep bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded">
               <Sparkles className="w-3 h-3 text-brand-mint" />
               <span>RSIA</span>
             </span>
           </div>
 
-          <nav className="space-y-1.5" aria-label="Navigasi kategori tugas">
+          <nav className="p-3 space-y-1" aria-label="Navigasi kategori tugas">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = currentTab === tab.id;
@@ -106,15 +106,15 @@ export const TaskSubNav: React.FC<TaskSubNavProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => navigate(tab.path)}
-                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all text-left group ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold transition-all text-left group ${
                     isActive
-                      ? 'bg-brand-deep text-white shadow-sm shadow-brand-deep/20'
+                      ? 'bg-brand-deep text-white shadow-xs'
                       : 'text-clinical-ink hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                         isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                       }`}
                     >
@@ -123,7 +123,7 @@ export const TaskSubNav: React.FC<TaskSubNavProps> = ({
                     <span className="truncate">{tab.label}</span>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums transition-colors ${
+                    className={`px-2 py-0.5 rounded text-[10px] font-extrabold tabular-nums transition-colors ${
                       isActive
                         ? 'bg-white text-brand-deep'
                         : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
@@ -138,10 +138,8 @@ export const TaskSubNav: React.FC<TaskSubNavProps> = ({
         </div>
 
         {/* Petunjuk Singkat Pengoperasian */}
-        <div className="bg-brand-orange-soft/50 p-4 rounded-3xl border border-brand-orange-soft text-xs text-clinical-ink space-y-1.5">
-          <p className="font-extrabold text-brand-orange flex items-center gap-1.5">
-            <span>Panduan Manajemen:</span>
-          </p>
+        <div className="rsia-panel p-4 bg-brand-orange-soft/40 border-brand-orange/25 text-xs text-clinical-ink space-y-1.5">
+          <p className="font-extrabold text-brand-orange">Panduan Manajemen</p>
           <p className="text-[11px] text-slate-600 leading-relaxed">
             Pilih <strong>Tugas Aktif</strong> untuk kontrol prioritas dan aksi harian. Buka <strong>Semua Tugas</strong> atau <strong>Riwayat</strong> untuk audit data lengkap.
           </p>

@@ -440,7 +440,7 @@ const HalamanPengujianSM: React.FC = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6 md:p-7 max-w-6xl mx-auto space-y-5 tvlk-shell min-h-full">
+    <div className="rsia-page tvlk-shell min-h-full">
       {/* Banner Kepala Pengujian */}
       <section className="relative bg-[#0f5c43] text-white rounded-3xl p-5 sm:p-7 shadow-xl shadow-[#0f5c43]/15 overflow-hidden">
         <div

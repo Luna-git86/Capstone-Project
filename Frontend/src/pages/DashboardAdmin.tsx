@@ -157,39 +157,51 @@ const DashboardAdmin: React.FC = () => {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">
-          Kelola Akun Pegawai & Matriks RBAC
-        </h1>
-        <p className="text-sm text-slate-500">
-          Pusat pendaftaran akun pegawai, pengaturan ulang kata sandi, dan pemantauan Rekam Jejak Keamanan (Audit Trail) RSIA Qurrata A'yun.
-        </p>
+    <div className="rsia-page">
+      <div className="rsia-page-header">
+        <div>
+          <p className="rsia-eyebrow">Administrasi Sistem • RBAC</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+            Kelola Akun Pegawai &amp; Matriks RBAC
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Pusat pendaftaran akun pegawai, pengaturan ulang kata sandi, dan pemantauan Rekam Jejak Keamanan (Audit Trail) RSIA Qurrata A&apos;yun.
+          </p>
+        </div>
       </div>
 
-      {/* Ringkasan Statistik Sistem */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500 uppercase">
+      {/* Ringkasan Statistik Sistem (Grid 3 Kolom Sejajar) */}
+      <div className="rsia-kpi-grid-3">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Total Akun Terdaftar
           </p>
-          <p className="text-2xl font-bold text-slate-800 mt-1">{users.length}</p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-slate-900 tabular-nums">{users.length}</p>
+            <p className="text-[11px] text-slate-500 mt-1">Seluruh role aktif sistem</p>
+          </div>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500 uppercase">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Total Divisi Rumah Sakit
           </p>
-          <p className="text-2xl font-bold text-blue-600 mt-1">
-            {divisiList.length}
-          </p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-[#0f5c43] tabular-nums">
+              {divisiList.length}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-1">Unit kerja terintegrasi</p>
+          </div>
         </div>
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500 uppercase">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Rekam Jejak Tercatat (Audit Log)
           </p>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">
-            {auditLogs.length}
-          </p>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-blue-700 tabular-nums">
+              {auditLogs.length}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-1">Log aktivitas terbaru</p>
+          </div>
         </div>
       </div>
 
@@ -205,14 +217,16 @@ const DashboardAdmin: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Form Pendaftaran Akun Baru (UAT-1.2) */}
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-fit space-y-4">
-          <h2 className="text-lg font-bold text-slate-800">
-            Tambah Akun Pegawai Baru
-          </h2>
+      <div className="rsia-grid">
+        {/* Form Pendaftaran Akun Baru (4/12 Kolom) */}
+        <div className="lg:col-span-4 rsia-panel h-fit">
+          <div className="rsia-panel-header">
+            <h2 className="text-sm font-extrabold text-slate-900">
+              Tambah Akun Pegawai Baru
+            </h2>
+          </div>
 
-          <form onSubmit={handleCreateUser} className="space-y-3">
+          <form onSubmit={handleCreateUser} className="p-5 space-y-3.5">
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
                 Nama Lengkap & Gelar *
@@ -314,20 +328,25 @@ const DashboardAdmin: React.FC = () => {
           </form>
         </div>
 
-        {/* Tabel Daftar Akun Pegawai (UAT-1.3 & UAT-1.4) */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-slate-800">
-            Daftar Akun Pegawai & Pengaturan Akses
-          </h2>
+        {/* Tabel Daftar Akun Pegawai (8/12 Kolom) */}
+        <div className="lg:col-span-8 rsia-panel">
+          <div className="rsia-panel-header">
+            <h2 className="text-sm font-extrabold text-slate-900">
+              Daftar Akun Pegawai &amp; Pengaturan Akses
+            </h2>
+            <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 tabular-nums">
+              {users.length} Akun
+            </span>
+          </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
-                  <th className="py-3 px-3">Nama Pegawai</th>
-                  <th className="py-3 px-3">Nomor HP</th>
-                  <th className="py-3 px-3">Jabatan & Divisi</th>
-                  <th className="py-3 px-3 text-right">Tindakan Admin</th>
+                <tr className="border-b border-clinical-border text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/70">
+                  <th className="py-3 px-4">Nama Pegawai</th>
+                  <th className="py-3 px-4">Nomor HP</th>
+                  <th className="py-3 px-4">Jabatan &amp; Divisi</th>
+                  <th className="py-3 px-4 text-right">Tindakan Admin</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -344,13 +363,13 @@ const DashboardAdmin: React.FC = () => {
 
                     return (
                       <tr key={u.id} className="hover:bg-slate-50">
-                        <td className="py-3 px-3 font-bold text-slate-800">
+                        <td className="py-3 px-4 font-bold text-slate-800">
                           {u.nama}
                         </td>
-                        <td className="py-3 px-3 font-mono text-xs text-slate-600">
+                        <td className="py-3 px-4 font-mono text-xs text-slate-600">
                           {u.noHp}
                         </td>
-                        <td className="py-3 px-3 text-xs">
+                        <td className="py-3 px-4 text-xs">
                           <span className="px-2 py-0.5 font-bold bg-blue-100 text-blue-800 rounded">
                             {u.role}
                           </span>
@@ -358,7 +377,7 @@ const DashboardAdmin: React.FC = () => {
                             {u.divisi?.nama || 'Lintas Divisi'}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => {
@@ -376,7 +395,7 @@ const DashboardAdmin: React.FC = () => {
                               title="Akun Admin utama dilindungi agar sistem tidak kehilangan akses"
                               className="ml-2 px-2.5 py-1 bg-slate-100 text-slate-400 text-xs font-semibold rounded-md border border-slate-200 cursor-not-allowed"
                             >
-                              🔒 Akun Aktif (Terkunci)
+                              Akun Aktif (Terkunci)
                             </span>
                           ) : (
                             <button
@@ -398,30 +417,30 @@ const DashboardAdmin: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabel Rekam Jejak Keamanan / Immutable Audit Trail (UAT-6.8) */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+      {/* Tabel Rekam Jejak Keamanan / Immutable Audit Trail (12/12 Kolom) */}
+      <div className="rsia-panel">
+        <div className="rsia-panel-header">
           <div>
-            <h2 className="text-lg font-bold text-slate-800">
+            <h2 className="text-sm font-extrabold text-slate-900">
               Audit Trail Log
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 mt-0.5">
               Seluruh aktivitas pengguna tercatat otomatis dan bersifat Read-Only (tidak dapat diubah atau dihapus).
             </p>
           </div>
-          <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full">
-            🔒 Read-Only Log
+          <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-md">
+            Read-Only Log
           </span>
         </div>
 
         <div className="overflow-x-auto max-h-80">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 font-semibold text-slate-500 uppercase bg-slate-50">
-                <th className="py-2.5 px-3">Waktu Kejadian</th>
-                <th className="py-2.5 px-3">Pelaku & Jabatan</th>
-                <th className="py-2.5 px-3">Aksi</th>
-                <th className="py-2.5 px-3">Rincian Aktivitas</th>
+              <tr className="border-b border-clinical-border font-bold text-slate-500 uppercase tracking-wider bg-slate-50/70">
+                <th className="py-2.5 px-4">Waktu Kejadian</th>
+                <th className="py-2.5 px-4">Pelaku &amp; Jabatan</th>
+                <th className="py-2.5 px-4">Aksi</th>
+                <th className="py-2.5 px-4">Rincian Aktivitas</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

@@ -147,26 +147,29 @@ export default function PengaturanAdmin() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="rsia-page">
       {/* Header Halaman */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-4">
+      <div className="rsia-page-header">
         <div>
-          <h1 className="text-2xl font-bold text-[#0E3B2A]">Pengaturan Sistem & Operasional</h1>
-          <p className="text-sm text-gray-500">
-            Kelola integrasi Telegram Bot, jadwal pengingat deadline, dan akun pegawai.
+          <p className="rsia-eyebrow">Administrasi • Konfigurasi Sistem</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+            Pengaturan Sistem &amp; Operasional
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Kelola integrasi Telegram Bot, jadwal pengingat deadline, dan keterhubungan akun pegawai.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             onClick={loadData}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 shadow-sm"
+            className="h-10 px-4 border border-clinical-border rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition"
           >
             Refresh Data
           </button>
           <button
             onClick={handleSaveConfig}
             disabled={saving}
-            className="px-5 py-2 bg-[#134A33] hover:bg-[#0E3B2A] text-white rounded-lg text-sm font-semibold shadow-sm transition disabled:opacity-50"
+            className="h-10 px-4 bg-brand-deep hover:bg-brand-deeper text-white rounded-lg text-xs font-bold shadow-xs transition disabled:opacity-50"
           >
             {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
           </button>
@@ -175,26 +178,26 @@ export default function PengaturanAdmin() {
 
       {/* Alert Notifikasi Sukses / Gagal */}
       {saveSuccess && (
-        <div className="p-4 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-lg text-sm flex items-center justify-between">
+        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm flex items-center justify-between">
           <span>{saveSuccess}</span>
-          <button onClick={() => setSaveSuccess(null)} className="text-emerald-600 font-bold">x</button>
+          <button onClick={() => setSaveSuccess(null)} className="text-emerald-700 font-bold">x</button>
         </div>
       )}
       {errorMessage && (
-        <div className="p-4 bg-red-50 border border-red-300 text-red-800 rounded-lg text-sm flex items-center justify-between">
+        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm flex items-center justify-between">
           <span>{errorMessage}</span>
-          <button onClick={() => setErrorMessage(null)} className="text-red-600 font-bold">x</button>
+          <button onClick={() => setErrorMessage(null)} className="text-rose-700 font-bold">x</button>
         </div>
       )}
 
       {/* Navigasi Tab */}
-      <div className="flex border-b border-gray-200 space-x-2">
+      <div className="flex border-b border-clinical-border space-x-2">
         <button
           onClick={() => setActiveTab('operasional')}
-          className={`py-2 px-4 font-semibold text-sm border-b-2 transition ${
+          className={`py-2.5 px-4 font-bold text-xs sm:text-sm border-b-2 transition ${
             activeTab === 'operasional'
-              ? 'border-[#134A33] text-[#134A33]'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
+              ? 'border-brand-deep text-brand-deep'
+              : 'border-transparent text-slate-500 hover:text-slate-700'
           }`}
         >
           Jadwal Pengingat
@@ -202,10 +205,10 @@ export default function PengaturanAdmin() {
 
         <button
           onClick={() => setActiveTab('penerima')}
-          className={`py-2 px-4 font-semibold text-sm border-b-2 transition ${
+          className={`py-2.5 px-4 font-bold text-xs sm:text-sm border-b-2 transition ${
             activeTab === 'penerima'
-              ? 'border-[#134A33] text-[#134A33]'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
+              ? 'border-brand-deep text-brand-deep'
+              : 'border-transparent text-slate-500 hover:text-slate-700'
           }`}
         >
           Keterhubungan Akun Pegawai
@@ -214,11 +217,13 @@ export default function PengaturanAdmin() {
 
       {/* Konten Tab 1: Jadwal Pengingat */}
       {activeTab === 'operasional' && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-6">
-          <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Jadwal Pengingat Batas Waktu</h2>
+        <div className="rsia-panel">
+          <div className="rsia-panel-header">
+            <h2 className="text-sm font-extrabold text-slate-900">Jadwal Pengingat Batas Waktu</h2>
+          </div>
 
-          <div className="max-w-xl">
-            <label className="block text-sm font-semibold text-gray-700 mb-1">
+          <div className="p-5 sm:p-6 max-w-xl">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Peringatan Mendekati Batas Waktu (Jam Sebelum Deadline)
             </label>
             <div className="relative flex items-center">
@@ -230,13 +235,13 @@ export default function PengaturanAdmin() {
                 onChange={(e) =>
                   setConfig({ ...config, reminderHoursBeforeDeadline: Number(e.target.value) || 24 })
                 }
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-14 text-sm focus:ring-2 focus:ring-[#134A33] focus:outline-none"
+                className="w-full h-10 border border-clinical-border rounded-lg px-3.5 pr-14 text-sm font-semibold focus:ring-2 focus:ring-brand-deep focus:outline-none"
               />
-              <span className="absolute right-3 text-sm text-gray-500 font-medium pointer-events-none">
+              <span className="absolute right-3.5 text-xs text-slate-500 font-bold pointer-events-none">
                 Jam
               </span>
             </div>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
               Peringatan tugas mendekati batas waktu akan otomatis dikirimkan ke Telegram staf pelaksana jika sisa waktu pengerjaan tinggal &le; jam ini.
             </p>
           </div>
@@ -245,29 +250,38 @@ export default function PengaturanAdmin() {
 
       {/* Konten Tab 2: Keterhubungan Akun Pegawai */}
       {activeTab === 'penerima' && recipients && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-6">
-          <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Status Keterhubungan Akun Telegram Pegawai</h2>
-
-          {/* Statistik Keterhubungan */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-center">
-              <p className="text-xs font-semibold text-gray-500 uppercase">Total Pegawai</p>
-              <p className="text-2xl font-bold text-gray-800 mt-1">{recipients.totalUsers}</p>
+        <div className="space-y-5">
+          {/* Statistik Keterhubungan (Grid 3 Kolom Sejajar) */}
+          <div className="rsia-kpi-grid-3">
+            <div className="rsia-kpi-card">
+              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Pegawai</p>
+              <div className="mt-2 pt-2 border-t border-slate-100">
+                <p className="text-3xl font-extrabold text-slate-900 tabular-nums">{recipients.totalUsers}</p>
+              </div>
             </div>
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-center">
-              <p className="text-xs font-semibold text-emerald-700 uppercase">Terhubung Telegram</p>
-              <p className="text-2xl font-bold text-emerald-700 mt-1">{recipients.totalLinked}</p>
+            <div className="rsia-kpi-card">
+              <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Terhubung Telegram</p>
+              <div className="mt-2 pt-2 border-t border-slate-100">
+                <p className="text-3xl font-extrabold text-[#0f5c43] tabular-nums">{recipients.totalLinked}</p>
+              </div>
             </div>
-            <div className="p-4 bg-rose-50 border border-rose-200 rounded-lg text-center">
-              <p className="text-xs font-semibold text-rose-700 uppercase">Belum Terhubung</p>
-              <p className="text-2xl font-bold text-rose-700 mt-1">{recipients.totalUnlinked}</p>
+            <div className="rsia-kpi-card">
+              <p className="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Belum Terhubung</p>
+              <div className="mt-2 pt-2 border-t border-slate-100">
+                <p className="text-3xl font-extrabold text-rose-600 tabular-nums">{recipients.totalUnlinked}</p>
+              </div>
             </div>
           </div>
 
-          {/* Matriks Per Role */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left border border-gray-200 rounded-lg overflow-hidden">
-              <thead className="bg-[#0E3B2A] text-white text-xs uppercase font-semibold">
+          <div className="rsia-panel">
+            <div className="rsia-panel-header">
+              <h2 className="text-sm font-extrabold text-slate-900">Status Keterhubungan Akun Telegram Pegawai</h2>
+            </div>
+
+            {/* Matriks Per Role */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left border-collapse">
+                <thead className="bg-slate-50/80 border-b border-clinical-border text-slate-500 text-[11px] uppercase font-bold tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Nama Pegawai</th>
                   <th className="px-4 py-3">Email</th>
@@ -302,6 +316,7 @@ export default function PengaturanAdmin() {
                 ))}
               </tbody>
             </table>
+          </div>
           </div>
         </div>
       )}

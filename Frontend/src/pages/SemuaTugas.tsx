@@ -364,17 +364,12 @@ export default function SemuaTugas() {
   };
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-7xl mx-auto pb-28 md:pb-12">
+    <div className="rsia-page">
       {/* 1. HEADER HALAMAN */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-xs">
+      <div className="rsia-page-header">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-50 text-[#0f5c43] border border-emerald-200 uppercase tracking-wider">
-              {userRole}
-            </span>
-            <span className="text-xs text-slate-400 font-medium">Manajemen Tugas</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <p className="rsia-eyebrow">{userRole} • Manajemen Tugas</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
             {isTugasSaya ? 'Daftar Tugas Saya' : 'Daftar Tugas Aktif Rumah Sakit'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -386,7 +381,7 @@ export default function SemuaTugas() {
           <button
             type="button"
             onClick={() => navigate('/tambah-tugas')}
-            className="h-11 px-5 bg-gradient-to-r from-[#0f5c43] to-teal-700 hover:opacity-95 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-sm flex items-center justify-center gap-2 transition shrink-0"
+            className="h-10 px-4 bg-brand-deep hover:bg-brand-deeper text-white font-bold text-xs sm:text-sm rounded-lg shadow-xs flex items-center justify-center gap-2 transition shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Buat Tugas Baru</span>
@@ -394,11 +389,10 @@ export default function SemuaTugas() {
         )}
       </div>
 
-      {/* 2. DUA KOLOM: SIDEBAR KIRI (SUB-NAV + FILTER) & KONTEN KANAN */}
-      <div className="flex flex-col lg:flex-row items-start gap-6">
-        
-        {/* KOLOM KIRI: Navigasi Sub-Tab + Panel Filter */}
-        <div className="w-full lg:w-64 shrink-0 space-y-4 [&>*]:w-full">
+      {/* 2. GRID 12 KOLOM: SIDEBAR FILTER (3 KOLOM) & DAFTAR TUGAS (9 KOLOM) */}
+      <div className="rsia-grid">
+        {/* KOLOM KIRI (3/12): Navigasi Sub-Tab + Panel Filter */}
+        <div className="lg:col-span-3 space-y-4 [&>*]:w-full">
           <TaskSubNav
             currentTab="AKTIF"
             activeCount={counts.active}
@@ -407,7 +401,7 @@ export default function SemuaTugas() {
           />
 
           {/* PANEL FILTER SIDEBAR */}
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs divide-y divide-slate-100">
+          <div className="rsia-panel p-4 divide-y divide-slate-100">
             <div className="flex items-center justify-between pb-3">
               <div className="flex items-center gap-2 text-slate-800">
                 <SlidersHorizontal className="w-4 h-4 text-[#0f5c43]" />
@@ -605,7 +599,8 @@ export default function SemuaTugas() {
         </div>
 
         {/* KONTEN KANAN: Kartu Rangkuman + Pencarian + Kartu Tugas */}
-        <div className="flex-1 w-full space-y-4">
+        {/* KOLOM KANAN (9/12): Search + Daftar Tugas */}
+        <div className="lg:col-span-9 min-w-0 space-y-4">
           {/* 3 KARTU RANGKUMAN */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Kartu 1: Menunggu Evaluasi */}

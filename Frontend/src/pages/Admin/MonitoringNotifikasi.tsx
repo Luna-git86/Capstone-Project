@@ -182,29 +182,25 @@ export default function MonitoringNotifikasi() {
   };
 
   return (
-    <main className="w-full p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="rsia-page">
       {/* HEADER & ACTION BUTTONS */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="rsia-page-header">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-indigo-100 text-indigo-800">
-              Integrasi Telegram
-            </span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mt-1">
+          <p className="rsia-eyebrow">Integrasi Telegram • Administrasi</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
             Log Notifikasi Telegram
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-0.5 text-xs sm:text-sm text-slate-500">
             Pemantauan pengiriman pesan Telegram, status berhasil atau gagal, dan pengiriman ulang notifikasi.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={fetchLogs}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 shadow-sm transition"
+            className="h-10 flex items-center gap-2 px-3.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg border border-clinical-border transition"
           >
             <span>Segarkan</span>
           </button>
@@ -213,58 +209,66 @@ export default function MonitoringNotifikasi() {
             type="button"
             onClick={handleRetryAll}
             disabled={isRetryingAll || summary.failed === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-rose-700 hover:bg-rose-800 disabled:bg-slate-300 text-white text-xs font-bold rounded-lg shadow-sm transition"
+            className="h-10 flex items-center gap-2 px-4 bg-rose-700 hover:bg-rose-800 disabled:bg-slate-300 text-white text-xs font-bold rounded-lg shadow-xs transition"
           >
             <span>{isRetryingAll ? 'Memproses...' : 'Kirim Ulang Semua Gagal'}</span>
           </button>
         </div>
       </div>
 
-      {/* KPI SUMMARY CARDS */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      {/* KPI SUMMARY CARDS (Grid 4 Kolom Sejajar) */}
+      <section className="rsia-kpi-grid-4">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Total Notifikasi
           </p>
-          <p className="text-2xl font-black text-slate-900 mt-2">
-            {summary.total}
-          </p>
-          <span className="text-xs text-slate-400">Seluruh riwayat sistem</span>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-slate-900 tabular-nums">
+              {summary.total}
+            </p>
+            <span className="block text-[11px] text-slate-500 mt-1">Seluruh riwayat sistem</span>
+          </div>
         </div>
 
-        <div className="bg-emerald-50/70 p-5 rounded-xl border border-emerald-200 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
             Berhasil Terkirim
           </p>
-          <p className="text-2xl font-black text-emerald-700 mt-2">
-            {summary.sent}
-          </p>
-          <span className="text-xs text-emerald-600">Pesan sampai ke Telegram</span>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-[#0f5c43] tabular-nums">
+              {summary.sent}
+            </p>
+            <span className="block text-[11px] text-slate-500 mt-1">Pesan sampai ke Telegram</span>
+          </div>
         </div>
 
-        <div className="bg-rose-50/70 p-5 rounded-xl border border-rose-200 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-rose-800">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
             Gagal Terkirim
           </p>
-          <p className="text-2xl font-black text-rose-700 mt-2">
-            {summary.failed}
-          </p>
-          <span className="text-xs text-rose-600">Pesan tidak terkirim</span>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-rose-600 tabular-nums">
+              {summary.failed}
+            </p>
+            <span className="block text-[11px] text-slate-500 mt-1">Pesan tidak terkirim</span>
+          </div>
         </div>
 
-        <div className="bg-amber-50/70 p-5 rounded-xl border border-amber-200 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+        <div className="rsia-kpi-card">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
             Dalam Antrean
           </p>
-          <p className="text-2xl font-black text-amber-700 mt-2">
-            {summary.pending}
-          </p>
-          <span className="text-xs text-amber-600">Menunggu giliran kirim</span>
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-amber-600 tabular-nums">
+              {summary.pending}
+            </p>
+            <span className="block text-[11px] text-slate-500 mt-1">Menunggu giliran kirim</span>
+          </div>
         </div>
       </section>
 
       {/* FILTER & PENCARIAN */}
-      <section className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+      <section className="rsia-panel p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1">
@@ -488,6 +492,6 @@ export default function MonitoringNotifikasi() {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

@@ -581,28 +581,28 @@ export default function DetailTugas() {
       : null;
 
   return (
-    <div className="min-h-screen bg-clinical-bg pb-28 md:pb-12">
-      {/* 1. TOP NAV BAR */}
-      <div className="bg-clinical-surface border-b border-clinical-border px-4 py-4 sm:px-6 shadow-xs sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+    <div className="min-h-full bg-clinical-bg pb-24 lg:pb-10">
+      {/* 1. TOP NAV BAR (Sejajar sumbu grid 1360px) */}
+      <div className="bg-clinical-surface border-b border-clinical-border py-3.5 sticky top-0 z-20">
+        <div className="rsia-topbar-inner flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-2xl border border-clinical-border hover:bg-slate-100 text-clinical-ink text-xs font-bold transition"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-clinical-border hover:bg-slate-50 text-clinical-ink text-xs font-bold transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Kembali</span>
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-extrabold text-brand-deep bg-blue-50 px-2.5 py-1 rounded-xl">
+            <span className="font-mono text-xs font-extrabold text-brand-deep bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-md">
               #T-{String(ticket.id).padStart(3, '0')}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+      <div className="rsia-page">
         {/* SUMBER TUGAS / TIKET INDUK */}
         {ticket.parentTicket && (
           <div className="p-4 sm:p-5 bg-blue-50/70 border border-brand-mint/40 rounded-3xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">

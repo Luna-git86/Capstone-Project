@@ -216,16 +216,16 @@ export default function DashboardKadiv() {
   const namaDivisi = profile?.divisi?.nama || 'Divisi';
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-6 pb-28 md:pb-12">
+    <div className="rsia-page">
       {/* 1. HEADER MANAJERIAL KADIV */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-xs">
+      <div className="rsia-page-header">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            Dashboard Manajerial (Kepala Divisi)
+          <p className="rsia-eyebrow">KADIV • {namaDivisi}</p>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+            Dashboard Manajerial Kepala Divisi
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Selamat bertugas, <strong className="text-slate-700">{namaKadiv}</strong> (KADIV •{' '}
-            {namaDivisi}) — Panel Triase, Evaluasi & Tindak Lanjut Tugas Divisi.
+            Selamat bertugas, <strong className="text-slate-700">{namaKadiv}</strong> — Panel Triase, Evaluasi &amp; Tindak Lanjut Tugas Divisi.
           </p>
         </div>
 
@@ -233,7 +233,7 @@ export default function DashboardKadiv() {
           <button
             type="button"
             onClick={() => navigate('/tambah-tugas')}
-            className="h-11 px-4 bg-white hover:bg-slate-50 text-[#0f5c43] border border-[#0f5c43]/30 font-bold text-xs sm:text-sm rounded-2xl transition flex items-center gap-2"
+            className="h-10 px-4 bg-white hover:bg-slate-50 text-[#0f5c43] border border-[#0f5c43]/30 font-bold text-xs sm:text-sm rounded-lg transition flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             <span>Buat Tugas</span>
@@ -242,7 +242,7 @@ export default function DashboardKadiv() {
           <button
             type="button"
             onClick={() => navigate('/semua-tugas')}
-            className="h-11 px-5 bg-[#0f5c43] hover:bg-[#0b4633] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-xs transition flex items-center gap-2"
+            className="h-10 px-4 bg-[#0f5c43] hover:bg-[#0b4633] text-white font-bold text-xs sm:text-sm rounded-lg shadow-xs transition flex items-center gap-2"
           >
             <Layers className="w-4 h-4" />
             <span>Semua Tugas Divisi</span>
@@ -252,57 +252,60 @@ export default function DashboardKadiv() {
 
       {/* Banner Akses Cepat Analitik Kunjungan Divisi (Khusus Kadiv Pelayanan Medis) */}
       {canViewMedisAnalytics && smKadiv && (
-        <div className="bg-clinical-surface border border-clinical-border rounded-2xl p-4 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-chart-forecast" />
-              <span className="text-xs font-bold uppercase tracking-wider text-clinical-ink">
-                Analitik & Proyeksi Poliklinik ({userDivisi || namaDivisi})
-              </span>
-            </div>
-            {kadivPoliEntries.length > 0 ? (
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm text-clinical-body">
-                <span>
-                  Unit Terkelola:{' '}
-                  <strong className="font-mono text-clinical-ink">
-                    {kadivPoliEntries.length} Poliklinik
-                  </strong>
-                </span>
-                <span>
-                  Total Kunjungan Divisi:{' '}
-                  <strong className="font-mono text-chart-forecast">
-                    {kadivSmTotalVisits.toLocaleString('id-ID')} pasien
-                  </strong>
-                </span>
-                <span>
-                  Rata-Rata Harian Gabungan:{' '}
-                  <strong className="font-mono text-clinical-ink">
-                    {kadivSmMeanDaily.toLocaleString('id-ID', {
-                      minimumFractionDigits: 1,
-                      maximumFractionDigits: 1,
-                    })}{' '}
-                    pasien/hari
-                  </strong>
+        <div className="rsia-panel p-4 sm:px-5 sm:py-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="lg:col-span-9 space-y-1.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="rsia-eyebrow">
+                  Analitik &amp; Proyeksi Poliklinik ({userDivisi || namaDivisi})
                 </span>
               </div>
-            ) : (
-              <p className="text-xs sm:text-sm text-clinical-subtle">
-                Divisi Anda tidak membawahi unit poliklinik medis secara langsung.
-              </p>
-            )}
-          </div>
+              {kadivPoliEntries.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 text-xs sm:text-sm text-clinical-body">
+                  <div className="sm:border-r sm:border-clinical-border sm:pr-4">
+                    <span className="block text-[11px] text-slate-500">Unit Terkelola</span>
+                    <strong className="font-mono text-clinical-ink">
+                      {kadivPoliEntries.length} Poliklinik
+                    </strong>
+                  </div>
+                  <div className="sm:border-r sm:border-clinical-border sm:pr-4">
+                    <span className="block text-[11px] text-slate-500">Total Kunjungan Divisi</span>
+                    <strong className="font-mono text-chart-forecast">
+                      {kadivSmTotalVisits.toLocaleString('id-ID')} pasien
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-slate-500">Rata-Rata Harian Gabungan</span>
+                    <strong className="font-mono text-clinical-ink">
+                      {kadivSmMeanDaily.toLocaleString('id-ID', {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1,
+                      })}{' '}
+                      pasien/hari
+                    </strong>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs sm:text-sm text-clinical-subtle">
+                  Divisi Anda tidak membawahi unit poliklinik medis secara langsung.
+                </p>
+              )}
+            </div>
 
-          <Link
-            to="/analisis-kunjungan"
-            className="px-4 py-2.5 bg-clinical-primary hover:opacity-95 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-xs text-center shrink-0"
-          >
-            Buka Analisis Kunjungan
-          </Link>
+            <div className="lg:col-span-3 flex lg:justify-end">
+              <Link
+                to="/analisis-kunjungan"
+                className="w-full lg:w-auto px-4 py-2.5 bg-brand-deep hover:bg-brand-deeper text-white text-xs font-bold rounded-lg transition shadow-xs text-center shrink-0"
+              >
+                Buka Analisis Kunjungan
+              </Link>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* 2. EMPAT KARTU KPI KEPUTUSAN HARIAN */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 2. EMPAT KARTU KPI KEPUTUSAN HARIAN (Grid 4 Kolom Sejajar) */}
+      <div className="rsia-kpi-grid-4">
         {/* Kartu 1: Perlu Triase & Delegasi */}
         <button
           type="button"
@@ -311,22 +314,28 @@ export default function DashboardKadiv() {
               prev === 'MENUNGGU_TRIASE' ? 'ALL_ACTION' : 'MENUNGGU_TRIASE'
             )
           }
-          className={`bg-white p-5 rounded-3xl border text-left shadow-xs hover:shadow-md transition flex flex-col justify-between ${
+          className={`rsia-kpi-card text-left cursor-pointer ${
             activeFilter === 'MENUNGGU_TRIASE'
-              ? 'border-amber-400 ring-2 ring-amber-200'
-              : 'border-slate-200/90'
+              ? '!border-amber-400 ring-2 ring-amber-200/70'
+              : ''
           }`}
         >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-xs font-bold text-slate-500">Perlu Triase & Delegasi</span>
-            <ClipboardList className="w-4 h-4 text-amber-500" />
+          <div className="flex items-center justify-between w-full gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Perlu Triase
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center shrink-0">
+              <ClipboardList className="w-4 h-4" />
+            </div>
           </div>
-          <p className="text-3xl font-extrabold text-amber-600 mt-3">
-            {kpi.perluTriaseCount}
-          </p>
-          <span className="text-[11px] text-slate-400 mt-1">
-            Menunggu penunjukan staf & SLA
-          </span>
+          <div className="mt-3 pt-2 border-t border-slate-100 w-full">
+            <p className="text-3xl font-extrabold text-amber-600 tabular-nums">
+              {kpi.perluTriaseCount}
+            </p>
+            <span className="block text-[11px] text-slate-500 mt-1 truncate">
+              Menunggu penunjukan staf &amp; SLA
+            </span>
+          </div>
         </button>
 
         {/* Kartu 2: Menunggu Evaluasi */}
@@ -337,22 +346,28 @@ export default function DashboardKadiv() {
               prev === 'MENUNGGU_VALIDASI' ? 'ALL_ACTION' : 'MENUNGGU_VALIDASI'
             )
           }
-          className={`bg-white p-5 rounded-3xl border text-left shadow-xs hover:shadow-md transition flex flex-col justify-between ${
+          className={`rsia-kpi-card text-left cursor-pointer ${
             activeFilter === 'MENUNGGU_VALIDASI'
-              ? 'border-indigo-400 ring-2 ring-indigo-200'
-              : 'border-slate-200/90'
+              ? '!border-indigo-400 ring-2 ring-indigo-200/70'
+              : ''
           }`}
         >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-xs font-bold text-slate-500">Menunggu Evaluasi</span>
-            <CheckCircle2 className="w-4 h-4 text-indigo-500" />
+          <div className="flex items-center justify-between w-full gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Menunggu Evaluasi
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-200/70 text-indigo-600 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
           </div>
-          <p className="text-3xl font-extrabold text-indigo-600 mt-3">
-            {kpi.menungguEvaluasiCount}
-          </p>
-          <span className="text-[11px] text-slate-400 mt-1">
-            Bukti pekerjaan siap ditinjau
-          </span>
+          <div className="mt-3 pt-2 border-t border-slate-100 w-full">
+            <p className="text-3xl font-extrabold text-indigo-600 tabular-nums">
+              {kpi.menungguEvaluasiCount}
+            </p>
+            <span className="block text-[11px] text-slate-500 mt-1 truncate">
+              Bukti pekerjaan siap ditinjau
+            </span>
+          </div>
         </button>
 
         {/* Kartu 3: Kendala / Eskalasi */}
@@ -363,48 +378,60 @@ export default function DashboardKadiv() {
               prev === 'HOLD_ESKALASI' ? 'ALL_ACTION' : 'HOLD_ESKALASI'
             )
           }
-          className={`bg-white p-5 rounded-3xl border text-left shadow-xs hover:shadow-md transition flex flex-col justify-between ${
+          className={`rsia-kpi-card text-left cursor-pointer ${
             activeFilter === 'HOLD_ESKALASI'
-              ? 'border-rose-400 ring-2 ring-rose-200'
-              : 'border-slate-200/90'
+              ? '!border-rose-400 ring-2 ring-rose-200/70'
+              : ''
           }`}
         >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-xs font-bold text-slate-500">Kendala / Eskalasi</span>
-            <AlertCircle className="w-4 h-4 text-rose-500" />
+          <div className="flex items-center justify-between w-full gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Kendala / Eskalasi
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200/70 text-rose-600 flex items-center justify-center shrink-0">
+              <AlertCircle className="w-4 h-4" />
+            </div>
           </div>
-          <p className="text-3xl font-extrabold text-rose-600 mt-3">
-            {kpi.kendalaEskalasiCount}
-          </p>
-          <span className="text-[11px] text-slate-400 mt-1">
-            Butuh arahan biaya, alat, atau SLA
-          </span>
+          <div className="mt-3 pt-2 border-t border-slate-100 w-full">
+            <p className="text-3xl font-extrabold text-rose-600 tabular-nums">
+              {kpi.kendalaEskalasiCount}
+            </p>
+            <span className="block text-[11px] text-slate-500 mt-1 truncate">
+              Butuh arahan biaya, alat, atau SLA
+            </span>
+          </div>
         </button>
 
         {/* Kartu 4: Tugas Terlambat (Overdue) */}
         <button
           type="button"
           onClick={() => navigate('/semua-tugas')}
-          className="bg-white p-5 rounded-3xl border border-slate-200/90 text-left shadow-xs hover:shadow-md transition flex flex-col justify-between"
+          className="rsia-kpi-card text-left cursor-pointer"
         >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-xs font-bold text-slate-500">Tugas Terlambat</span>
-            <AlertTriangle className="w-4 h-4 text-rose-600" />
+          <div className="flex items-center justify-between w-full gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Tugas Terlambat
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200/70 text-rose-700 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
           </div>
-          <p className="text-3xl font-extrabold text-slate-900 mt-3">
-            {kpi.overdueCount}
-          </p>
-          <span className="text-[11px] text-slate-400 mt-1">
-            Melewati batas waktu pengerjaan
-          </span>
+          <div className="mt-3 pt-2 border-t border-slate-100 w-full">
+            <p className="text-3xl font-extrabold text-slate-900 tabular-nums">
+              {kpi.overdueCount}
+            </p>
+            <span className="block text-[11px] text-slate-500 mt-1 truncate">
+              Melewati batas waktu pengerjaan
+            </span>
+          </div>
         </button>
       </div>
 
       {/* 3. TABEL LEBAR PENUH: ANTREAN KEPUTUSAN KEPALA DIVISI */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rsia-panel">
+        <div className="rsia-panel-header">
           <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
               Monitoring Antrean Divisi
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -412,7 +439,7 @@ export default function DashboardKadiv() {
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold self-start sm:self-auto shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold shrink-0 tabular-nums">
             <Clock className="w-3.5 h-3.5" />
             <span>{actionQueueTickets.length} Antrean</span>
           </span>

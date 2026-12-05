@@ -9,7 +9,6 @@ import {
   Search,
   ArrowRight,
   Plus,
-  Sparkles,
   TrendingUp,
   Building2,
   AlertCircle,
@@ -362,31 +361,20 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-6 pb-24 md:pb-12">
-      {/* 1. HERO GREETING KHUSUS DIREKTUR */}
-      <section className="relative bg-[#0f5c43] text-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-[#0f5c43]/15 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 -right-16 w-60 h-60 rounded-full bg-teal-400/20 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 -left-16 w-52 h-52 rounded-full bg-white/5 blur-xl"
-        />
-
-        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-xs font-semibold text-white/90">
-              <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
-              <span>Direksi (Seluruh Divisi) • {userRole} RSIA</span>
-              <Sparkles className="w-3.5 h-3.5 text-[#f47a45]" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              {getGreeting()}, {userName}!
+    <div className="rsia-page">
+      {/* 1. HEADER EKSEKUTIF DIREKTUR (Grid 12 Kolom: 8 Info + 4 Aksi) */}
+      <section className="bg-brand-deep text-white rounded-2xl border border-brand-deeper shadow-sm overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 sm:p-6 items-center">
+          <div className="lg:col-span-8 space-y-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-mint">
+              Direksi (Seluruh Divisi) • {userRole} RSIA
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+              {getGreeting()}, {userName}
             </h1>
-            <p className="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/80 max-w-2xl leading-relaxed">
               Terdapat{' '}
-              <span className="font-bold text-white underline decoration-[#f47a45] underline-offset-4">
+              <span className="font-bold text-white underline decoration-brand-orange underline-offset-4">
                 {metrics.aktif.length} tiket aktif
               </span>{' '}
               dan{' '}
@@ -397,11 +385,11 @@ export default function Dashboard() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-2.5">
             <button
               type="button"
               onClick={() => navigate('/tambah-tugas')}
-              className="flex-1 sm:flex-none h-12 min-h-[48px] px-5 bg-[#f47a45] hover:bg-[#e06934] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md shadow-[#f47a45]/20 transition flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none h-10 px-4 bg-brand-orange hover:bg-[#e06934] text-white font-bold text-xs sm:text-sm rounded-lg shadow-xs transition flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               <span>Terbitkan Arahan</span>
@@ -409,7 +397,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => navigate('/semua-tugas')}
-              className="flex-1 sm:flex-none h-12 min-h-[48px] px-4 bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-xs sm:text-sm rounded-2xl border border-white/15 transition flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none h-10 px-4 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm rounded-lg border border-white/20 transition flex items-center justify-center gap-2"
             >
               <span>Semua Tugas RS</span>
               <ArrowRight className="w-4 h-4" />
@@ -418,20 +406,20 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* 2. EMPAT KARTU KPI EKSEKUTIF */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+      {/* 2. EMPAT KARTU KPI EKSEKUTIF (4 Kolom Sejajar Grid 12) */}
+      <section className="rsia-kpi-grid-4">
         {/* Tugas Aktif */}
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rsia-kpi-card">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Tugas Aktif
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Clock className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200/70 text-blue-700 flex items-center justify-center shrink-0">
+              <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3">
-            <p className="text-3xl sm:text-4xl font-extrabold text-blue-600 tracking-tight">
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-blue-700 tracking-tight tabular-nums">
               {metrics.aktif.length}
             </p>
             <p className="text-[11px] font-medium text-slate-500 mt-1 truncate">
@@ -441,17 +429,17 @@ export default function Dashboard() {
         </div>
 
         {/* Tugas Selesai */}
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rsia-kpi-card">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Tugas Selesai
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#0f5c43] flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200/70 text-[#0f5c43] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3">
-            <p className="text-3xl sm:text-4xl font-extrabold text-[#0f5c43] tracking-tight">
+          <div className="mt-3 pt-2 border-t border-slate-100">
+            <p className="text-3xl font-extrabold text-[#0f5c43] tracking-tight tabular-nums">
               {metrics.selesai.length}
             </p>
             <p className="text-[11px] font-medium text-slate-500 mt-1 truncate">
@@ -466,23 +454,23 @@ export default function Dashboard() {
         <button
           type="button"
           onClick={() => setActiveTab('HIGH')}
-          className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between text-left"
+          className="rsia-kpi-card text-left cursor-pointer"
         >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex items-center justify-between w-full gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Prioritas Tinggi
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-amber-50 text-[#f47a45] flex items-center justify-center">
-              <Flame className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/70 text-[#f47a45] flex items-center justify-center shrink-0">
+              <Flame className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3">
+          <div className="mt-3 pt-2 border-t border-slate-100 w-full">
             <div className="flex items-baseline gap-2">
-              <p className="text-3xl sm:text-4xl font-extrabold text-[#f47a45] tracking-tight">
+              <p className="text-3xl font-extrabold text-[#f47a45] tracking-tight tabular-nums">
                 {metrics.darurat.length}
               </p>
               {metrics.darurat.length > 0 && (
-                <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full uppercase">
+                <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded uppercase">
                   Penting
                 </span>
               )}
@@ -497,23 +485,23 @@ export default function Dashboard() {
         <button
           type="button"
           onClick={() => setActiveTab('OVERDUE')}
-          className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between text-left"
+          className="rsia-kpi-card text-left cursor-pointer"
         >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex items-center justify-between w-full gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Terlambat (SLA)
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200/70 text-rose-600 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3">
+          <div className="mt-3 pt-2 border-t border-slate-100 w-full">
             <div className="flex items-baseline gap-2">
-              <p className="text-3xl sm:text-4xl font-extrabold text-rose-600 tracking-tight">
+              <p className="text-3xl font-extrabold text-rose-600 tracking-tight tabular-nums">
                 {metrics.terlambat.length}
               </p>
               {metrics.terlambat.length > 0 && (
-                <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full uppercase">
+                <span className="text-[10px] font-bold text-rose-800 bg-rose-100 px-1.5 py-0.5 rounded uppercase">
                   SLA Breach
                 </span>
               )}
@@ -527,76 +515,74 @@ export default function Dashboard() {
 
       {/* 3. BANNER AKSES CEPAT ANALITIK KUNJUNGAN PASIEN RAWAT JALAN */}
       {smSummary?.kpi_total_rs && (
-        <section className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#f47a45] animate-ping" />
-              <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <TrendingUp className="w-4 h-4 text-[#0f5c43]" />
-                Proyeksi Kunjungan Pasien Rawat Jalan (Scientific Method)
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600">
-              <span>
-                Total Rekam Kunjungan:{' '}
-                <strong className="font-mono text-slate-900 text-sm">
-                  {smSummary.kpi_total_rs.total_visits_all_time.toLocaleString('id-ID')}
-                </strong>{' '}
-                pasien
-              </span>
-              <span className="text-slate-300 hidden sm:inline">•</span>
-              <span>
-                Rata-rata Harian:{' '}
-                <strong className="font-mono text-[#0f5c43] text-sm">
-                  {smSummary.kpi_total_rs.mean_daily_visits.toLocaleString('id-ID', {
-                    minimumFractionDigits: 1,
-                    maximumFractionDigits: 1,
-                  })}
-                </strong>{' '}
-                pasien/hari
-              </span>
-              {smSummary.kpi_total_rs.annual_trends?.['2026_full_est'] && (
-                <>
-                  <span className="text-slate-300 hidden sm:inline">•</span>
-                  <span>
-                    Target Proyeksi 2026:{' '}
-                    <strong className="font-mono text-[#f47a45] text-sm">
+        <section className="rsia-panel p-4 sm:px-5 sm:py-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="lg:col-span-9 space-y-1.5">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#0f5c43] shrink-0" />
+                <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                  Proyeksi Kunjungan Pasien Rawat Jalan (Scientific Method)
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 pt-1 text-xs text-slate-600">
+                <div className="sm:border-r sm:border-clinical-border sm:pr-4">
+                  <span className="block text-[11px] text-slate-500">Total Rekam Kunjungan</span>
+                  <strong className="font-mono text-slate-900 text-sm tabular-nums">
+                    {smSummary.kpi_total_rs.total_visits_all_time.toLocaleString('id-ID')} pasien
+                  </strong>
+                </div>
+                <div className="sm:border-r sm:border-clinical-border sm:pr-4">
+                  <span className="block text-[11px] text-slate-500">Rata-rata Harian</span>
+                  <strong className="font-mono text-[#0f5c43] text-sm tabular-nums">
+                    {smSummary.kpi_total_rs.mean_daily_visits.toLocaleString('id-ID', {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })}{' '}
+                    pasien/hari
+                  </strong>
+                </div>
+                {smSummary.kpi_total_rs.annual_trends?.['2026_full_est'] && (
+                  <div>
+                    <span className="block text-[11px] text-slate-500">Target Proyeksi 2026</span>
+                    <strong className="font-mono text-[#f47a45] text-sm tabular-nums">
                       {smSummary.kpi_total_rs.annual_trends[
                         '2026_full_est'
-                      ].total.toLocaleString('id-ID')}
-                    </strong>{' '}
-                    pasien
-                  </span>
-                </>
-              )}
+                      ].total.toLocaleString('id-ID')}{' '}
+                      pasien
+                    </strong>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="lg:col-span-3 flex lg:justify-end">
+              <Link
+                to="/analisis-kunjungan"
+                className="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0f5c43] hover:bg-[#0c4935] text-white text-xs font-bold rounded-lg transition-colors shadow-xs shrink-0"
+              >
+                <span>Buka Analisis Kunjungan</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
-
-          <Link
-            to="/analisis-kunjungan"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0f5c43] hover:bg-[#0c4935] text-white text-xs font-bold rounded-2xl transition-all shadow-xs shrink-0"
-          >
-            <span>Buka Analisis Kunjungan</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
         </section>
       )}
 
-      {/* 4. GRID 2 KOLOM: PENCAPAIAN PIMPINAN (KIRI) & TUGAS PRIORITAS TINGGI (KANAN) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* 4. GRID 12 KOLOM: PENCAPAIAN PIMPINAN (4 KOLOM) & TUGAS PRIORITAS TINGGI (8 KOLOM) */}
+      <section className="rsia-grid">
         {/* KOLOM KIRI (4/12): TABEL KECIL PENCAPAIAN ARAHAN KADIV & DIREKTUR */}
-        <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
-          <div className="p-5 border-b border-slate-100">
+        <div className="lg:col-span-4 rsia-panel flex flex-col">
+          <div className="rsia-panel-header flex-col items-stretch">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                <Award className="w-5 h-5 text-[#0f5c43]" />
+              <h2 className="text-sm font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                <Award className="w-4 h-4 text-[#0f5c43]" />
                 <span>Pencapaian Pimpinan</span>
               </h2>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#0f5c43] border border-emerald-200">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-[#0f5c43] border border-emerald-200 tabular-nums">
                 {leadershipAchievements.length}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500">
               Tugas selesai yang dibuat oleh Direktur dan Kepala Divisi.
             </p>
           </div>
@@ -677,13 +663,13 @@ export default function Dashboard() {
         </div>
 
         {/* KOLOM KANAN (8/12): TABEL TUGAS PRIORITAS TINGGI (URGENSI TINGGI, TERKENDALA, TERLAMBAT) */}
-        <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
-          <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="lg:col-span-8 rsia-panel flex flex-col">
+          <div className="rsia-panel-header">
             <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                <Flame className="w-5 h-5 text-[#f47a45]" />
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                <Flame className="w-4 h-4 text-[#f47a45]" />
                 <span>Tugas Prioritas Tinggi</span>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 tabular-nums">
                   {highPriorityTickets.length}
                 </span>
               </h2>
@@ -896,12 +882,12 @@ export default function Dashboard() {
       </section>
 
       {/* 5. BAGIAN BAWAH: RINGKASAN KINERJA & BEBAN KERJA LINTAS DIVISI */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <section className="rsia-panel">
+        <div className="rsia-panel-header">
           <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-[#0f5c43]" />
-              <span>Kinerja & Beban Kerja Lintas Divisi</span>
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-[#0f5c43]" />
+              <span>Kinerja &amp; Beban Kerja Lintas Divisi</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Klik salah satu divisi untuk memfilter daftar pencapaian pimpinan dan tugas prioritas tinggi di atas.
@@ -911,7 +897,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => setSelectedDivisi('SEMUA')}
-              className="text-xs font-bold text-[#0f5c43] bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition self-start sm:self-auto"
+              className="text-xs font-bold text-[#0f5c43] bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition self-start sm:self-auto"
             >
               Reset Filter: {selectedDivisi} ×
             </button>
